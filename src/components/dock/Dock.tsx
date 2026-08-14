@@ -17,7 +17,7 @@ function Waveform({ active }: { active: boolean }) {
             className="w-[2px] rounded-full"
             style={{
               height: h,
-              background: amber ? "var(--c-amber)" : "var(--c-cyan)",
+              background: amber ? "var(--c-amber)" : "var(--c-bg-electric-purple)",
               opacity: active ? 0.85 : 0.35,
               animation: `wave-bar 1.${(i % 6) + 1}s ease-in-out infinite`,
               animationDelay: `${i * 0.03}s`,

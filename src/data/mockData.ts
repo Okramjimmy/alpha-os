@@ -15,7 +15,7 @@ export const WEATHER = {
   ],
 };
 
-export const MEMORY_INDEX = ["recent_context", "projects", "knowledge", "conversations", "agent_logs"];
+export const MEMORY_INDEX = ["recent_context", "projects", "knowledge", "conversations", "system_logs"];
 
 export const RESEARCH_RESULTS = [
   { idx: "01", text: "source discovered — arxiv.org/abs/24xx.xxxxx" },
@@ -29,7 +29,7 @@ export const FILE_TREE = [
   { name: "projects/", depth: 0, dir: true },
   { name: "alpha-os/", depth: 1, dir: true },
   { name: "src/", depth: 2, dir: true },
-  { name: "agents.ts", depth: 3, dir: false },
+  { name: "windowManager.ts", depth: 3, dir: false },
   { name: "windowStore.ts", depth: 3, dir: false },
   { name: "notes/", depth: 1, dir: true },
   { name: "roadmap.md", depth: 2, dir: false },
@@ -63,7 +63,7 @@ export const CALENDAR_EVENTS = [
 export const EMAIL_INBOX = [
   { from: "ops@system", subject: "deployment complete", unread: true },
   { from: "finance@system", subject: "quarterly report ready", unread: true },
-  { from: "researcher@agent", subject: "3 new sources indexed", unread: false },
+  { from: "research@system", subject: "3 new sources indexed", unread: false },
   { from: "sales@system", subject: "pipeline update", unread: false },
 ];
 
@@ -83,7 +83,7 @@ export const PROJECTS = [
 export const NOTES = [
   "review orbital particle jitter for AI core",
   "add tiling snap indicators",
-  "connect finance agent to CRM link",
+  "connect finance module to CRM link",
 ];
 
 export const USER_NAME = "Jimmy";
@@ -92,8 +92,8 @@ export const TICKER_LINES = [
   "the first successful trans-atlantic submarine headphone signal entered service",
   "neural-index synced 12,483 embeddings across 6 knowledge domains",
   "signal-relay throughput steady at 94 Mbps across 4 peers",
-  "researcher agent indexed 3 new sources in the last cycle",
-  "finance agent reconciled quarterly ledgers without anomalies",
+  "research pipeline indexed 3 new sources in the last cycle",
+  "finance module reconciled quarterly ledgers without anomalies",
 ];
 
 export const TERMINAL_HELP = [

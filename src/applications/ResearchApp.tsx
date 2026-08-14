@@ -19,10 +19,10 @@ export default function ResearchApp() {
     <>
       <TUIHeader>
         <span>STATUS: ACTIVE</span>
-        <span style={{ color: "var(--c-amber)" }}>3 AGENTS</span>
+        <span style={{ color: "var(--c-amber)" }}>3 TASKS</span>
       </TUIHeader>
       <TUIWindow>
-        <TUIPrompt text={'search "ai agent architecture"'} />
+        <TUIPrompt text={'search "neural network architecture"'} />
         <div className="flex gap-3 text-[10px]" style={{ color: "var(--c-text-dim)" }}>
           <span>[01] browser</span>
           <span>[02] research</span>

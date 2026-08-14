@@ -3,9 +3,9 @@
  *
  * These are the exact values the background shader runs on — the shader
  * generates its GLSL constants from this module rather than hardcoding its
- * own — so the plasma ribbons, neural links, AI core, agent nodes and TUI
- * chrome can never drift out of sync. `src/index.css` mirrors the same hex
- * values as CSS custom properties for DOM components.
+ * own — so the plasma ribbons, AI core and TUI chrome can never drift out
+ * of sync. `src/index.css` mirrors the same hex values as CSS custom
+ * properties for DOM components.
  */
 
 export type Accent = "cyan" | "amber" | "magenta";
@@ -20,7 +20,7 @@ export type LineTone = "lineViolet" | "lineElectric" | "lineMagenta" | "lineSoft
 export type Ink = Accent | BackgroundTone | LineTone | "panel" | "panelRaised" | "text" | "textDim";
 
 const CHANNELS: Record<Ink, readonly [number, number, number]> = {
-  // agent / link / core accents — unrelated to the desktop ground, untouched
+  // general UI / core accents — unrelated to the desktop ground, untouched
   cyan: [77, 217, 232],
   amber: [232, 179, 77],
   magenta: [232, 89, 158],

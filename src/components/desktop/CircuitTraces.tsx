@@ -19,8 +19,8 @@ const TRACES: { y: number; run: number; jog: number }[] = [
  */
 function CircuitTracesImpl() {
   const { width, height } = useViewport();
-  const stroke = rgba("cyan", 0.16);
-  const dot = hex("cyan");
+  const stroke = rgba("lineViolet", 0.2);
+  const dot = hex("lineViolet");
 
   const trace = (side: "left" | "right", y: number, run: number, jog: number, key: string) => {
     const dir = side === "left" ? 1 : -1;
