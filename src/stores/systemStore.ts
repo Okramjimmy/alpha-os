@@ -8,7 +8,6 @@ interface Metrics {
   gpu: number;
   disk: number;
   net: number;
-  agentsOnline: number;
   tasksActive: number;
 }
 
@@ -27,7 +26,6 @@ export const useSystemStore = create<SystemStoreState>((set) => ({
     gpu: 61,
     disk: 73,
     net: 94,
-    agentsOnline: 16,
     tasksActive: 4,
   },
   setCoreState: (s) => set({ coreState: s }),

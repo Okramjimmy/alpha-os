@@ -1,34 +1,25 @@
 import { useEffect } from "react";
-import { useAgentStore } from "../stores/agentStore";
 import { useSystemStore } from "../stores/systemStore";
 
-const CHAINS = [
-  ["researcher", "browser", "memory"],
-  ["strategist", "chief-of-staff", "sales"],
-  ["developer", "ops", "analytics"],
-  ["finance", "drive", "memory"],
-  ["engineering", "design", "editor"],
-];
+const PULSE_STATES = ["thinking", "processing", "speaking"] as const;
 
-/** drives mocked cross-system activity: metrics ticking + agent processing chains that pulse the core */
+/** drives mocked system activity: metrics ticking + an occasional core-state pulse */
 export function useSystemActivity() {
-  const runActivityChain = useAgentStore((s) => s.runActivityChain);
   const tickMetrics = useSystemStore((s) => s.tickMetrics);
   const setCoreState = useSystemStore((s) => s.setCoreState);
 
   useEffect(() => {
     const metricsTimer = setInterval(tickMetrics, 2200);
 
-    const chainTimer = setInterval(() => {
-      const chain = CHAINS[Math.floor(Math.random() * CHAINS.length)];
-      runActivityChain(chain);
-      setCoreState("processing");
-      setTimeout(() => setCoreState("idle"), chain.length * 750 + 1200);
+    const pulseTimer = setInterval(() => {
+      const state = PULSE_STATES[Math.floor(Math.random() * PULSE_STATES.length)];
+      setCoreState(state);
+      setTimeout(() => setCoreState("idle"), 1800);
     }, 6000);
 
     return () => {
       clearInterval(metricsTimer);
-      clearInterval(chainTimer);
+      clearInterval(pulseTimer);
     };
-  }, [runActivityChain, tickMetrics, setCoreState]);
+  }, [tickMetrics, setCoreState]);
 }

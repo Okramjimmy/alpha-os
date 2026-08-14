@@ -12,8 +12,7 @@ npm run dev
 ## What's here
 
 - **Desktop canvas** — a WebGL fragment-shader background: warped plasma ribbons in violet/electric-purple/magenta over a deep-purple-to-electric-violet ground, brightening with system activity, plus a Canvas ambient particle field.
-- **AI Core** — a Canvas-rendered dotted-globe core (fibonacci lattice, depth shading) with idle/listening/thinking/processing/speaking/error states.
-- **Agent network** — draggable agent nodes; every agent runs a taut, bowed trunk back to the core's rim, with cross-links wiring neighbours into local clusters, all drawn as an organic SVG neural network with traveling signal pulses.
+- **AI Core** — a Canvas-rendered dotted-globe core (fibonacci lattice, depth shading) with idle/listening/thinking/processing/speaking/error states, pulsed by mocked system activity.
 - **Floating TUI tools** — terminal-styled application windows (Terminal, Weather, Memory, System Monitor, Research, Files, Browser, Notes, Calendar, Email, Code, Network) with a full window manager: drag, resize, minimize, maximize, focus/z-order, and edge tiling.
 - **Bottom dock** — quick launchers + animated waveform.
 

@@ -3,7 +3,6 @@ import CircuitTraces from "./CircuitTraces";
 import SystemHUD from "./SystemHUD";
 import Tool from "./Tool";
 import AICore from "../core/AICore";
-import AgentNetwork from "../agents/AgentNetwork";
 import WindowManager from "../windows/WindowManager";
 import Dock from "../dock/Dock";
 import { TOOLS } from "../../data/tools";
@@ -19,8 +18,6 @@ export default function Desktop() {
       <CircuitTraces />
 
       <AICore />
-
-      <AgentNetwork />
 
       {TOOLS.map((tool) => (
         <Tool key={tool.id} tool={tool} />

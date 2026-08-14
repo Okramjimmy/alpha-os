@@ -98,7 +98,6 @@ export const TICKER_LINES = [
 
 export const TERMINAL_HELP = [
   "system status",
-  "agents",
   "memory search <query>",
   "research <topic>",
   "open <tool>",

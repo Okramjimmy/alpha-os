@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import TUICursor from "../components/tui/TUICursor";
 import { TERMINAL_HELP } from "../data/mockData";
-import { useAgentStore } from "../stores/agentStore";
 import { useSystemStore } from "../stores/systemStore";
 import { useWindowStore } from "../stores/windowStore";
 import type { ToolId } from "../data/tools";
@@ -21,12 +20,8 @@ function runCommand(raw: string): Line[] {
     const m = useSystemStore.getState().metrics;
     return [
       { text: `cpu ${m.cpu}%  mem ${m.mem}gb  gpu ${m.gpu}%`, tone: "cyan" },
-      { text: `agents ${m.agentsOnline} online  tasks ${m.tasksActive} active`, tone: "cyan" },
+      { text: `tasks ${m.tasksActive} active`, tone: "cyan" },
     ];
-  }
-  if (cmd === "agents") {
-    const agents = Object.values(useAgentStore.getState().agents);
-    return agents.map((a) => ({ text: `${a.name.padEnd(16, " ")} ${a.state.toUpperCase()}`, tone: "cyan" as const }));
   }
   if (cmd.startsWith("memory search")) {
     const q = cmd.replace("memory search", "").trim() || "*";
@@ -38,8 +33,8 @@ function runCommand(raw: string): Line[] {
   if (cmd.startsWith("research")) {
     const topic = cmd.replace("research", "").trim() || "unspecified";
     return [
-      { text: `dispatching research agent: "${topic}"`, tone: "dim" },
-      { text: "browser -> research -> memory chain initiated", tone: "amber" },
+      { text: `dispatching research task: "${topic}"`, tone: "dim" },
+      { text: "browser -> research -> memory pipeline initiated", tone: "amber" },
     ];
   }
   if (cmd.startsWith("open")) {

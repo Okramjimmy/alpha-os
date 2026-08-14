@@ -36,10 +36,6 @@ export default function SystemApp() {
           <span style={{ color: "var(--c-amber)" }}>{m.net} Mbps</span>
         </div>
         <div className="flex justify-between text-[11px]">
-          <span style={{ color: "var(--c-text-dim)" }}>AGENTS</span>
-          <span style={{ color: "var(--c-cyan)" }}>{m.agentsOnline} ONLINE</span>
-        </div>
-        <div className="flex justify-between text-[11px]">
           <span style={{ color: "var(--c-text-dim)" }}>TASKS</span>
           <span style={{ color: "var(--c-cyan)" }}>{m.tasksActive} ACTIVE</span>
         </div>
