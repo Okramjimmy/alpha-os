@@ -44,6 +44,54 @@ export const BROWSER_HISTORY = [
   "https://openreview.net",
 ];
 
+export interface BrowserPage {
+  title: string;
+  lines: string[];
+}
+
+export const BROWSER_PAGES: Record<string, BrowserPage> = {
+  "https://arxiv.org/list/cs.AI/recent": {
+    title: "arXiv — cs.AI — recent submissions",
+    lines: [
+      "[2408.01142] Emergent planning in tool-using agents",
+      "[2408.01098] Scaling laws for retrieval-augmented models",
+      "[2408.00974] Spatial reasoning benchmarks for embodied AI",
+      "[2408.00921] Sparse attention for long-context inference",
+    ],
+  },
+  "https://github.com/trending": {
+    title: "GitHub — Trending",
+    lines: [
+      "1. vercel/next.js               ★ 128k  TypeScript",
+      "2. anthropics/claude-agent-sdk  ★  41k  TypeScript",
+      "3. tauri-apps/tauri             ★  89k  Rust",
+      "4. ollama/ollama                ★ 102k  Go",
+    ],
+  },
+  "https://news.ycombinator.com": {
+    title: "Hacker News — Front Page",
+    lines: [
+      "1. Show HN: a spatial OS shell built in React (612 pts)",
+      "2. WebGL shaders without a framework (301 pts)",
+      "3. The case for local-first software, revisited (204 pts)",
+      "4. Zustand internals, explained (98 pts)",
+    ],
+  },
+  "https://openreview.net": {
+    title: "OpenReview — Recent Submissions",
+    lines: [
+      "Orbital particle systems for UI micro-interactions",
+      "Neural link topology for agent-to-core signalling",
+      "Fibonacci-lattice sphere sampling, revisited",
+    ],
+  },
+};
+
+export const DEFAULT_BROWSER_PAGE: BrowserPage = {
+  title: "connection",
+  lines: ["resolving host…", "no cached snapshot for this address"],
+};
+
 export const CODE_SNIPPET = `function orbit(p, dt) {
   p.angle += p.speed * dt;
   const r = p.radius * spread;
