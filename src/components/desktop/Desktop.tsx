@@ -1,4 +1,5 @@
 import Background from "./Background";
+import CircuitTraces from "./CircuitTraces";
 import SystemHUD from "./SystemHUD";
 import Tool from "./Tool";
 import AICore from "../core/AICore";
@@ -14,6 +15,8 @@ export default function Desktop() {
   return (
     <div className="relative w-screen h-screen overflow-hidden">
       <Background />
+
+      <CircuitTraces />
 
       <AICore />
 

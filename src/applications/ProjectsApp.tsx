@@ -16,7 +16,7 @@ export default function ProjectsApp() {
               <span>{p.name}</span>
               <span style={{ color: "var(--c-cyan)" }}>{p.progress}%</span>
             </div>
-            <div className="h-1" style={{ background: "rgba(77,217,232,0.1)" }}>
+            <div className="h-1" style={{ background: "rgba(77,217,232,0.12)" }}>
               <div className="h-full" style={{ width: `${p.progress}%`, background: "var(--c-amber)" }} />
             </div>
           </div>

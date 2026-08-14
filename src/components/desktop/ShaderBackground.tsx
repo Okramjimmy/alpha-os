@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSystemStore } from "../../stores/systemStore";
+import { glsl } from "../../styles/palette";
 
 const VERTEX_SHADER = `
 attribute vec4 aVertexPosition;
@@ -38,12 +39,12 @@ const float minOffsetSpread = 0.6;
 const float maxOffsetSpread = 2.0;
 const int linesPerGroup = 10;
 
-const vec3 CYAN = vec3(0.30, 0.85, 0.91);
-const vec3 AMBER = vec3(0.91, 0.70, 0.30);
-const vec3 MAGENTA = vec3(0.91, 0.35, 0.62);
+const vec3 CYAN = ${glsl("cyan")};
+const vec3 AMBER = ${glsl("amber")};
+const vec3 MAGENTA = ${glsl("magenta")};
 
-const vec3 BG_EDGE = vec3(0.016, 0.085, 0.100);
-const vec3 BG_CENTER = vec3(0.042, 0.205, 0.235);
+const vec3 BG_EDGE = ${glsl("bgEdge")};
+const vec3 BG_CENTER = ${glsl("bgCenter")};
 
 #define drawCircle(pos, radius, coord) smoothstep(radius + gridSmoothWidth, radius, length(coord - (pos)))
 #define drawSmoothLine(pos, halfWidth, t) smoothstep(halfWidth, 0.0, abs(pos - (t)))

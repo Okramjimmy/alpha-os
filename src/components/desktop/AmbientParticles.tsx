@@ -1,4 +1,8 @@
 import { useEffect, useRef } from "react";
+import { rgbTuple } from "../../styles/palette";
+
+const CYAN = rgbTuple("cyan");
+const AMBER = rgbTuple("amber");
 
 interface Particle {
   x: number;
@@ -67,7 +71,7 @@ export default function AmbientParticles({ count = 90 }: { count?: number }) {
         if (p.y < 0) p.y = height;
         if (p.y > height) p.y = 0;
         const flicker = 0.6 + Math.sin(p.twinkle) * 0.4;
-        const color = p.hue === "cyan" ? "77,217,232" : "232,179,77";
+        const color = p.hue === "cyan" ? CYAN : AMBER;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${color},${p.a * flicker})`;

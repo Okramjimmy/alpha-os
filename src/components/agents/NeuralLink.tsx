@@ -1,4 +1,6 @@
 import { memo } from "react";
+import type { LinkAccent } from "../../data/agents";
+import { hex, rgba } from "../../styles/palette";
 
 interface Point {
   x: number;
@@ -6,49 +8,55 @@ interface Point {
 }
 
 interface NeuralLinkProps {
-  id: string;
   a: Point;
   b: Point;
+  accent: LinkAccent;
+  bow: number;
   active: boolean;
+  /** trunk links back to the core read stronger than cluster cross-links */
+  trunk: boolean;
 }
 
-function hash(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 10000;
-  return h / 10000;
-}
+const IDLE_ALPHA: Record<LinkAccent, number> = {
+  amber: 0.42,
+  cyan: 0.3,
+  magenta: 0.26,
+};
 
-const PALETTE = [
-  { line: "rgba(77,217,232,0.22)", glow: "#4dd9e8", pulse: "#4dd9e8" },
-  { line: "rgba(232,179,77,0.2)", glow: "#e8b34d", pulse: "#e8b34d" },
-  { line: "rgba(232,90,158,0.16)", glow: "#e85a9e", pulse: "#e85a9e" },
-];
+/**
+ * A single connection, drawn as a quadratic curve bowed perpendicular to the
+ * chord. Bowing off the chord (rather than jittering the midpoint freely)
+ * keeps every link taut and readable while still avoiding straight spokes.
+ */
+function NeuralLinkImpl({ a, b, accent, bow, active, trunk }: NeuralLinkProps) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  // unit normal to the chord, scaled by the link's own bow
+  const nx = -dy / len;
+  const ny = dx / len;
+  const cx = (a.x + b.x) / 2 + nx * bow;
+  const cy = (a.y + b.y) / 2 + ny * bow;
+  const path = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
 
-function NeuralLinkImpl({ id, a, b, active }: NeuralLinkProps) {
-  const h1 = hash(id);
-  const h2 = hash(id + "b");
-  const mx = (a.x + b.x) / 2 + (h1 - 0.5) * 22;
-  const my = (a.y + b.y) / 2 + (h2 - 0.5) * 22;
-  const path = `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
-  const palette = PALETTE[Math.floor(h1 * PALETTE.length) % PALETTE.length];
-  const pathId = `link-${id}`;
+  const color = hex(accent);
+  const idleAlpha = IDLE_ALPHA[accent] * (trunk ? 1 : 0.75);
 
   return (
     <g>
       <path
-        id={pathId}
         d={path}
         fill="none"
-        stroke={active ? palette.glow : palette.line}
-        strokeWidth={active ? 0.45 : 0.22}
+        stroke={active ? color : rgba(accent, idleAlpha)}
+        strokeWidth={active ? 1.8 : trunk ? 1.1 : 0.8}
         strokeLinecap="round"
         style={{
-          transition: "stroke 0.6s ease, stroke-width 0.6s ease",
-          filter: active ? `drop-shadow(0 0 1.4px ${palette.glow})` : undefined,
+          transition: "stroke 0.5s ease, stroke-width 0.5s ease",
+          filter: active ? `drop-shadow(0 0 4px ${color})` : undefined,
         }}
       />
       {active && (
-        <circle r="0.55" fill={palette.pulse} style={{ filter: `drop-shadow(0 0 2.4px ${palette.pulse})` }}>
+        <circle r="2.6" fill={color} style={{ filter: `drop-shadow(0 0 6px ${color})` }}>
           <animateMotion dur="1.1s" repeatCount="1" path={path} />
         </circle>
       )}

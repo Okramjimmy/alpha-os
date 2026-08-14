@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAgentStore } from "../../stores/agentStore";
 import { useWindowStore } from "../../stores/windowStore";
+import { useViewport } from "../../hooks/useViewport";
 import Agent from "./Agent";
 import NeuralLink from "./NeuralLink";
 import type { ToolId } from "../../data/tools";
@@ -17,6 +18,9 @@ const AGENT_TOOL_MAP: Record<string, ToolId> = {
   analytics: "network",
 };
 
+/** radius of the AI core's outer ring — trunk links start at its rim, not its centre */
+const CORE_RIM = 140;
+
 export default function AgentNetwork() {
   const agents = useAgentStore((s) => s.agents);
   const order = useAgentStore((s) => s.order);
@@ -26,8 +30,11 @@ export default function AgentNetwork() {
   const setState = useAgentStore((s) => s.setState);
   const openWindow = useWindowStore((s) => s.openWindow);
   const [menu, setMenu] = useState<ContextMenuState | null>(null);
+  const { width, height } = useViewport();
 
-  const core = { x: 50, y: 50 };
+  const core = { x: width / 2, y: height / 2 };
+  const toPx = (id: string) =>
+    agents[id] ? { x: (agents[id].x / 100) * width, y: (agents[id].y / 100) * height } : null;
 
   const handleOpenTool = (agentId: string) => {
     const tool = AGENT_TOOL_MAP[agentId] ?? "terminal";
@@ -38,18 +45,36 @@ export default function AgentNetwork() {
 
   return (
     <div className="absolute inset-0" onClick={() => select(null)}>
-      <svg
-        className="absolute inset-0 w-full h-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-      >
-        {links.map(([a, b]) => {
-          const pa = a === "core" ? core : agents[a] ? { x: agents[a].x, y: agents[a].y } : null;
-          const pb = b === "core" ? core : agents[b] ? { x: agents[b].x, y: agents[b].y } : null;
-          if (!pa || !pb) return null;
-          const key = `${a}-${b}`;
-          const active = activeLinks.has(`${a}->${b}`) || activeLinks.has(`${b}->${a}`);
-          return <NeuralLink key={key} id={key} a={pa} b={pb} active={active} />;
+      <svg className="absolute inset-0 pointer-events-none" width={width} height={height}>
+        {links.map((link) => {
+          const isTrunk = link.from === "core" || link.to === "core";
+          let a = link.from === "core" ? core : toPx(link.from);
+          const b = link.to === "core" ? core : toPx(link.to);
+          if (!a || !b) return null;
+
+          // pull the core end out to the ring's edge so links emanate from the
+          // rim of the orb rather than piling into its centre
+          if (link.from === "core") {
+            const dx = b.x - core.x;
+            const dy = b.y - core.y;
+            const len = Math.hypot(dx, dy) || 1;
+            a = { x: core.x + (dx / len) * CORE_RIM, y: core.y + (dy / len) * CORE_RIM };
+          }
+
+          const key = `${link.from}-${link.to}`;
+          const active =
+            activeLinks.has(`${link.from}->${link.to}`) || activeLinks.has(`${link.to}->${link.from}`);
+          return (
+            <NeuralLink
+              key={key}
+              a={a}
+              b={b}
+              accent={link.accent}
+              bow={link.bow}
+              active={active}
+              trunk={isTrunk}
+            />
+          );
         })}
       </svg>
 
@@ -58,9 +83,7 @@ export default function AgentNetwork() {
           key={id}
           agent={agents[id]}
           onOpenTool={handleOpenTool}
-          onContextMenu={(e, agentId) =>
-            setMenu({ x: e.clientX, y: e.clientY, agentId })
-          }
+          onContextMenu={(e, agentId) => setMenu({ x: e.clientX, y: e.clientY, agentId })}
         />
       ))}
 

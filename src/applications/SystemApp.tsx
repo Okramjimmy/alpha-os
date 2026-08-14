@@ -7,7 +7,7 @@ function Bar({ label, value, max = 100 }: { label: string; value: number; max?: 
   return (
     <div className="flex items-center gap-2 text-[11px]">
       <span className="w-14" style={{ color: "var(--c-text-dim)" }}>{label}</span>
-      <div className="flex-1 h-1.5" style={{ background: "rgba(77,217,232,0.1)" }}>
+      <div className="flex-1 h-1.5" style={{ background: "rgba(77,217,232,0.12)" }}>
         <div className="h-full" style={{ width: `${pct}%`, background: "var(--c-cyan)", boxShadow: "0 0 6px var(--c-cyan)" }} />
       </div>
       <span style={{ color: "var(--c-cyan)" }} className="w-10 text-right">

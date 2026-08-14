@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { AGENTS, NEURAL_LINKS, type AgentState } from "../data/agents";
+import { AGENTS, NEURAL_LINKS, type AgentState, type NeuralLinkDef } from "../data/agents";
 
 export interface AgentRuntime {
   id: string;
@@ -14,7 +14,7 @@ export interface AgentRuntime {
 interface AgentStoreState {
   agents: Record<string, AgentRuntime>;
   order: string[];
-  links: [string, string][];
+  links: NeuralLinkDef[];
   activeLinks: Set<string>;
   setPosition: (id: string, x: number, y: number) => void;
   setState: (id: string, state: AgentState) => void;

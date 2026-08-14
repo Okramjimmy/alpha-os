@@ -32,7 +32,7 @@ export const TOOLS: ToolDef[] = [
   { id: "network", title: "NETWORK", x: 1140, y: 590, width: 320, height: 190 },
   { id: "files", title: "FILES", x: 250, y: 470, width: 360, height: 260 },
   { id: "browser", title: "BROWSER", x: 780, y: 760, width: 420, height: 300 },
-  { id: "code", title: "CODE", x: 900, y: 450, width: 460, height: 320 },
+  { id: "code", title: "CODE", x: 965, y: 610, width: 460, height: 320 },
   { id: "calendar", title: "CALENDAR", x: 340, y: 690, width: 340, height: 260 },
   { id: "email", title: "EMAIL", x: 520, y: 235, width: 400, height: 300 },
   { id: "notes", title: "NOTES", x: 990, y: 740, width: 320, height: 260 },

@@ -42,7 +42,7 @@ export default function WindowHeader({ title, focused, onPointerDown, onMinimize
         <button
           aria-label="close"
           className="w-2.5 h-2.5 rounded-full border hover:brightness-125"
-          style={{ borderColor: "#e85a4d", background: "transparent" }}
+          style={{ borderColor: "var(--c-magenta)", background: "transparent" }}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onClose}
         />

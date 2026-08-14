@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useSystemStore, type CoreState } from "../../stores/systemStore";
+import { rgbTuple } from "../../styles/palette";
 
 // canvas is oversized relative to the sphere so the ambient glow gradient
 // falls off inside its bounds instead of clipping to a visible rectangle
@@ -35,20 +36,29 @@ function fibonacciSphere(n: number): LatticePoint[] {
   return pts;
 }
 
+const AMBER = rgbTuple("amber");
+const CYAN = rgbTuple("cyan");
+const MAGENTA = rgbTuple("magenta");
+
+/**
+ * The orb reads gold — amber ring, amber halo — with a cyan particle lattice
+ * suspended inside it. States drive rotation, halo strength and how many
+ * satellites are in orbit; only `error` pulls the whole thing over to magenta.
+ */
 function stateProfile(state: CoreState) {
   switch (state) {
     case "idle":
-      return { yawSpeed: 0.05, glow: 0.55, color: "77,217,232", orbiters: 0, tiltWobble: 0.02 };
+      return { yawSpeed: 0.05, glow: 0.55, halo: AMBER, dot: CYAN, orbiters: 0, tiltWobble: 0.02 };
     case "listening":
-      return { yawSpeed: 0.09, glow: 0.85, color: "77,217,232", orbiters: 2, tiltWobble: 0.05 };
+      return { yawSpeed: 0.09, glow: 0.85, halo: AMBER, dot: CYAN, orbiters: 2, tiltWobble: 0.05 };
     case "thinking":
-      return { yawSpeed: 0.2, glow: 0.9, color: "120,230,235", orbiters: 3, tiltWobble: 0.1 };
+      return { yawSpeed: 0.2, glow: 0.95, halo: AMBER, dot: CYAN, orbiters: 3, tiltWobble: 0.1 };
     case "processing":
-      return { yawSpeed: 0.34, glow: 1.15, color: "160,235,220", orbiters: 5, tiltWobble: 0.16 };
+      return { yawSpeed: 0.34, glow: 1.2, halo: AMBER, dot: CYAN, orbiters: 5, tiltWobble: 0.16 };
     case "speaking":
-      return { yawSpeed: 0.14, glow: 1.05, color: "232,179,77", orbiters: 2, tiltWobble: 0.08 };
+      return { yawSpeed: 0.14, glow: 1.1, halo: AMBER, dot: AMBER, orbiters: 2, tiltWobble: 0.08 };
     case "error":
-      return { yawSpeed: 0.26, glow: 1.2, color: "232,90,90", orbiters: 1, tiltWobble: 0.22 };
+      return { yawSpeed: 0.26, glow: 1.2, halo: MAGENTA, dot: MAGENTA, orbiters: 1, tiltWobble: 0.22 };
   }
 }
 
@@ -103,26 +113,40 @@ export default function AICore() {
       const pulse = Math.sin(t * 0.03) * 0.5 + 0.5;
       const tilt = 0.36 + Math.sin(t * 0.01) * profile.tiltWobble;
 
-      // outer thin amber ring
-      const ringR = SPHERE_R * 1.34 + pulse * 2;
+      // wide ambient bloom spilling past the orb
+      const bloomR = SPHERE_R * 2.2;
+      const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, bloomR);
+      bloom.addColorStop(0, `rgba(${profile.halo},${0.30 * profile.glow})`);
+      bloom.addColorStop(0.45, `rgba(${profile.halo},${0.10 * profile.glow})`);
+      bloom.addColorStop(1, `rgba(${profile.halo},0)`);
+      ctx.beginPath();
+      ctx.arc(cx, cy, bloomR, 0, Math.PI * 2);
+      ctx.fillStyle = bloom;
+      ctx.fill();
+
+      // the orb's own body — hot gold at the centre, falling off to the rim,
+      // painted before the lattice so the dots read as suspended inside it
+      const bodyR = SPHERE_R * 1.12;
+      const body = ctx.createRadialGradient(cx, cy, 0, cx, cy, bodyR);
+      body.addColorStop(0, `rgba(${profile.halo},${0.95 * profile.glow})`);
+      body.addColorStop(0.22, `rgba(${profile.halo},${0.45 * profile.glow})`);
+      body.addColorStop(0.62, `rgba(${profile.halo},${0.16 * profile.glow})`);
+      body.addColorStop(1, `rgba(${profile.halo},0)`);
+      ctx.beginPath();
+      ctx.arc(cx, cy, bodyR, 0, Math.PI * 2);
+      ctx.fillStyle = body;
+      ctx.fill();
+
+      // gold band framing the orb, hugging the lattice
+      const ringR = SPHERE_R * 1.16 + pulse * 2;
       ctx.beginPath();
       ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(232,179,77,${0.32 + pulse * 0.14})`;
-      ctx.lineWidth = 1.1;
-      ctx.shadowColor = "rgba(232,179,77,0.55)";
-      ctx.shadowBlur = 12;
+      ctx.strokeStyle = `rgba(${profile.halo},${Math.min(1, (0.75 + pulse * 0.25) * profile.glow)})`;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = `rgba(${profile.halo},0.9)`;
+      ctx.shadowBlur = 22;
       ctx.stroke();
-
-      // ambient glow behind the sphere
-      const glowR = SPHERE_R * 2.1;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-      grad.addColorStop(0, `rgba(${profile.color},${0.32 * profile.glow})`);
-      grad.addColorStop(0.5, `rgba(${profile.color},${0.08 * profile.glow})`);
-      grad.addColorStop(1, `rgba(${profile.color},0)`);
-      ctx.beginPath();
-      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
+      ctx.shadowBlur = 0;
 
       // orbit rings (only when active) — ghost paths behind the sphere
       if (profile.orbiters > 0) {
@@ -131,7 +155,7 @@ export default function AICore() {
           const x = cx + Math.cos(o.angle) * o.radius;
           const y = cy + Math.sin(o.angle) * o.radius * o.tilt;
           const depth = (Math.sin(o.angle) * o.tilt + 1) / 2;
-          const c = o.amber ? "232,179,77" : profile.color;
+          const c = o.amber ? profile.halo : profile.dot;
           ctx.beginPath();
           ctx.arc(x, y, o.size * (0.6 + depth * 0.7), 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${c},${0.3 + depth * 0.55})`;
@@ -166,27 +190,27 @@ export default function AICore() {
         const depth = (p.z + 1) / 2;
         const px = cx + p.x * SPHERE_R;
         const py = cy + p.y * SPHERE_R;
-        const size = (0.55 + depth * 0.9) * (0.6 + profile.glow * 0.4);
-        const bright = 0.35 + p.shade * 0.55 + depth * 0.15;
+        const size = (0.7 + depth * 1.0) * (0.6 + profile.glow * 0.4);
+        const bright = 0.55 + p.shade * 0.45 + depth * 0.2;
         ctx.beginPath();
         ctx.arc(px, py, size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${profile.color},${Math.min(1, bright)})`;
+        ctx.fillStyle = `rgba(${profile.dot},${Math.min(1, bright)})`;
         ctx.fill();
       }
 
       // hot core glint + vertical beam
       const coreR = 8 + pulse * 2.4 * profile.glow;
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 4);
-      coreGrad.addColorStop(0, `rgba(${profile.color},${0.9 * profile.glow})`);
-      coreGrad.addColorStop(1, `rgba(${profile.color},0)`);
+      coreGrad.addColorStop(0, `rgba(${profile.halo},${0.95 * profile.glow})`);
+      coreGrad.addColorStop(1, `rgba(${profile.halo},0)`);
       ctx.beginPath();
       ctx.arc(cx, cy, coreR * 4, 0, Math.PI * 2);
       ctx.fillStyle = coreGrad;
       ctx.fill();
 
       const beamGrad = ctx.createLinearGradient(cx, cy - SPHERE_R * 1.5, cx, cy - SPHERE_R * 0.3);
-      beamGrad.addColorStop(0, "rgba(180,235,240,0)");
-      beamGrad.addColorStop(1, `rgba(${profile.color},${0.5 * profile.glow})`);
+      beamGrad.addColorStop(0, `rgba(${profile.halo},0)`);
+      beamGrad.addColorStop(1, `rgba(${profile.halo},${0.55 * profile.glow})`);
       ctx.fillStyle = beamGrad;
       ctx.fillRect(cx - 0.6, cy - SPHERE_R * 1.5, 1.2, SPHERE_R * 1.2);
 

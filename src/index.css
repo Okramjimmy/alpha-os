@@ -5,15 +5,20 @@
   src: local("JetBrains Mono"), local("IBM Plex Mono"), local("SF Mono");
 }
 
+/* Mirrors src/styles/palette.ts — that module is the source of truth and
+   feeds the background shader; keep these hex values in step with it. */
 :root {
   color-scheme: dark;
-  --c-bg-0: #03171d;
-  --c-bg-1: #062730;
-  --c-bg-2: #0a3b46;
+  --c-bg-0: #04161a;
+  --c-bg-1: #0b343c;
+  --c-panel: #04161c;
+  --c-panel-raised: #051a21;
   --c-cyan: #4dd9e8;
   --c-cyan-dim: #1c5a63;
   --c-amber: #e8b34d;
   --c-amber-dim: #6b551f;
+  --c-magenta: #e8599e;
+  --c-magenta-dim: #6b2a49;
   --c-text: #cfe9ec;
   --c-text-dim: #6f8f94;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
