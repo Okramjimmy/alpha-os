@@ -55,7 +55,7 @@ export default function Dock() {
     <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5">
       <div
         className="flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-full border backdrop-blur-sm"
-        style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(6,16,22,0.72)" }}
+        style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(5,26,33,0.78)" }}
       >
         <button
           className="flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-full transition-colors hover:bg-white/5"
@@ -69,7 +69,7 @@ export default function Dock() {
           className="relative w-11 h-11 rounded-full border flex items-center justify-center mx-1 transition-all"
           style={{
             borderColor: listening ? "var(--c-amber)" : "var(--c-cyan-dim)",
-            background: listening ? "rgba(232,179,77,0.12)" : "rgba(4,14,20,0.4)",
+            background: listening ? "rgba(232,179,77,0.12)" : "rgba(4,22,28,0.5)",
             boxShadow: listening ? "0 0 20px rgba(232,179,77,0.35)" : "none",
           }}
           onClick={() => {
@@ -127,7 +127,7 @@ export default function Dock() {
       {showStates && (
         <div
           className="absolute bottom-full mb-3 flex gap-1.5 px-2 py-1.5 rounded-full border backdrop-blur-sm"
-          style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(6,16,22,0.85)" }}
+          style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(5,26,33,0.88)" }}
         >
           {CORE_STATES.map((s) => (
             <button

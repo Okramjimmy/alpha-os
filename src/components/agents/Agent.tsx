@@ -70,7 +70,7 @@ function AgentImpl({ agent, onContextMenu, onOpenTool }: AgentProps) {
               width: nodeSize,
               height: nodeSize,
               border: `2px ${style.dashed ? "dashed" : "solid"} ${style.color}`,
-              background: style.filled ? `${style.color}33` : "rgba(4,14,20,0.4)",
+              background: style.filled ? `${style.color}33` : "rgba(4,22,28,0.5)",
               boxShadow: `0 0 ${processing ? 18 : active ? 12 : 6}px ${style.color}88`,
             }}
           />

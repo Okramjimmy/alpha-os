@@ -1,30 +1,24 @@
-import WaveLayer from "./WaveLayer";
+import ShaderBackground from "./ShaderBackground";
 import AmbientParticles from "./AmbientParticles";
 
 export default function Background() {
   return (
     <div className="absolute inset-0 overflow-hidden">
+      {/* fallback ground, visible only if WebGL is unavailable */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 45%, #061a24 0%, #04121a 45%, #02070b 100%)",
+            "radial-gradient(ellipse 80% 60% at 50% 45%, #0a3a44 0%, #062730 45%, #03171d 100%)",
         }}
       />
-      <div
-        className="absolute inset-0 opacity-60"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 52%, rgba(77,217,232,0.06), transparent 38%)",
-        }}
-      />
-      <WaveLayer />
+      <ShaderBackground />
       <AmbientParticles />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(2,7,11,0.9) 100%)",
+            "radial-gradient(ellipse 120% 90% at 50% 50%, transparent 62%, rgba(3,18,23,0.55) 100%)",
         }}
       />
     </div>

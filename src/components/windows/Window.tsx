@@ -68,7 +68,7 @@ function WindowImpl({ win }: { win: WindowInstance }) {
           width: win.width,
           height: win.height,
           zIndex: win.zIndex,
-          background: "rgba(3,12,17,0.86)",
+          background: "rgba(4,22,28,0.88)",
           border: `1px solid ${win.focused ? "var(--c-cyan)" : "var(--c-cyan-dim)"}`,
           boxShadow: win.focused ? "0 0 28px rgba(77,217,232,0.18), 0 12px 40px rgba(0,0,0,0.5)" : "0 8px 24px rgba(0,0,0,0.4)",
           backdropFilter: "blur(2px)",

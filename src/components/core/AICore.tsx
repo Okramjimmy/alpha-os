@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useSystemStore, type CoreState } from "../../stores/systemStore";
 
-const SIZE = 380;
+// canvas is oversized relative to the sphere so the ambient glow gradient
+// falls off inside its bounds instead of clipping to a visible rectangle
+const SIZE = 560;
 const DOT_COUNT = 620;
 const SPHERE_R = 118;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -116,7 +118,7 @@ export default function AICore() {
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
       grad.addColorStop(0, `rgba(${profile.color},${0.32 * profile.glow})`);
       grad.addColorStop(0.5, `rgba(${profile.color},${0.08 * profile.glow})`);
-      grad.addColorStop(1, "rgba(4,18,26,0)");
+      grad.addColorStop(1, `rgba(${profile.color},0)`);
       ctx.beginPath();
       ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
       ctx.fillStyle = grad;
@@ -176,7 +178,7 @@ export default function AICore() {
       const coreR = 8 + pulse * 2.4 * profile.glow;
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 4);
       coreGrad.addColorStop(0, `rgba(${profile.color},${0.9 * profile.glow})`);
-      coreGrad.addColorStop(1, "rgba(4,18,26,0)");
+      coreGrad.addColorStop(1, `rgba(${profile.color},0)`);
       ctx.beginPath();
       ctx.arc(cx, cy, coreR * 4, 0, Math.PI * 2);
       ctx.fillStyle = coreGrad;

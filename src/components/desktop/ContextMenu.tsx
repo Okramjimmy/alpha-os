@@ -48,7 +48,7 @@ export default function ContextMenu({ state, onClose, onOpen, onInspect, onStart
       style={{
         left: state.x,
         top: state.y,
-        background: "rgba(4,18,26,0.92)",
+        background: "rgba(5,26,33,0.94)",
         borderColor: "var(--c-cyan-dim)",
         boxShadow: "0 0 24px rgba(0,0,0,0.5)",
       }}

@@ -33,7 +33,7 @@ export default function Tool({ tool }: { tool: ToolDef }) {
         style={{
           borderColor: "var(--c-cyan-dim)",
           color: "var(--c-text-dim)",
-          background: "rgba(4,14,20,0.5)",
+          background: "rgba(4,22,28,0.55)",
         }}
       >
         <span

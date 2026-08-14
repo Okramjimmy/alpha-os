@@ -45,7 +45,7 @@ export default function SystemHUD() {
 
       <div
         className="absolute top-6 left-6 hud-fade-in flex flex-col gap-1 pointer-events-none max-w-xs px-3 py-2.5 -mx-3 -my-2.5 rounded-lg"
-        style={{ background: "linear-gradient(135deg, rgba(4,14,20,0.5), rgba(4,14,20,0) 70%)" }}
+        style={{ background: "linear-gradient(135deg, rgba(4,22,28,0.55), rgba(4,22,28,0) 70%)" }}
       >
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-semibold" style={{ color: "#eef6f7" }}>{WEATHER.temp}°C</span>
@@ -87,7 +87,7 @@ export default function SystemHUD() {
         </div>
         <div
           className="flex items-center justify-center gap-0.5 h-6 w-9 rounded-full border pointer-events-auto"
-          style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(4,14,20,0.5)" }}
+          style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(4,22,28,0.55)" }}
         >
           <span className="rounded-full" style={{ width: 3, height: 3, background: "var(--c-text-dim)" }} />
           <span className="rounded-full" style={{ width: 3, height: 3, background: "var(--c-text-dim)" }} />

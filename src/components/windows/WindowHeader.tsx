@@ -13,7 +13,7 @@ export default function WindowHeader({ title, focused, onPointerDown, onMinimize
       className="flex items-center justify-between px-2 h-6 select-none cursor-grab active:cursor-grabbing"
       style={{
         borderBottom: `1px solid ${focused ? "var(--c-cyan)" : "var(--c-cyan-dim)"}`,
-        background: "rgba(4,14,20,0.6)",
+        background: "rgba(5,26,33,0.7)",
       }}
       onPointerDown={onPointerDown}
       onDoubleClick={onMaximize}
