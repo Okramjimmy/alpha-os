@@ -14,6 +14,20 @@ function hostOf(raw: string): string {
   }
 }
 
+/** youtube.com/watch?v=, youtu.be/, and /embed/ links all resolve to a video id */
+function youtubeId(raw: string): string | null {
+  try {
+    const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    if (!/(^|\.)youtube\.com$/.test(u.hostname) && u.hostname !== "youtu.be") return null;
+    if (u.hostname === "youtu.be") return u.pathname.slice(1) || null;
+    if (u.pathname === "/watch") return u.searchParams.get("v");
+    if (u.pathname.startsWith("/embed/")) return u.pathname.replace("/embed/", "");
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function NavButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
   return (
     <button
@@ -40,6 +54,7 @@ export default function BrowserApp() {
 
   const url = stack[index];
   const page = BROWSER_PAGES[url] ?? DEFAULT_BROWSER_PAGE;
+  const ytId = youtubeId(url);
 
   const navigate = (target: string) => {
     if (!target.trim()) return;
@@ -96,6 +111,22 @@ export default function BrowserApp() {
           <div className="flex items-center gap-1.5 text-[11px]" style={{ color: "var(--c-text-dim)" }}>
             <span>connecting to {hostOf(input)}</span>
             <TUICursor />
+          </div>
+        ) : ytId ? (
+          <div className="flex flex-col gap-1.5">
+            <div className="text-[11px] font-semibold" style={{ color: "var(--c-text)" }}>
+              {page.title}
+            </div>
+            <div className="w-full aspect-video border" style={{ borderColor: "var(--c-cyan-dim)" }}>
+              <iframe
+                key={ytId}
+                className="w-full h-full"
+                src={`https://www.youtube.com/embed/${ytId}?rel=0`}
+                title={page.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">

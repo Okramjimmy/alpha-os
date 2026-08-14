@@ -42,6 +42,7 @@ export const BROWSER_HISTORY = [
   "https://github.com/trending",
   "https://news.ycombinator.com",
   "https://openreview.net",
+  "https://www.youtube.com/watch?v=jNQXAC9IVRw",
 ];
 
 export interface BrowserPage {
@@ -84,6 +85,10 @@ export const BROWSER_PAGES: Record<string, BrowserPage> = {
       "Neural link topology for agent-to-core signalling",
       "Fibonacci-lattice sphere sampling, revisited",
     ],
+  },
+  "https://www.youtube.com/watch?v=jNQXAC9IVRw": {
+    title: "YouTube — Me at the zoo",
+    lines: ["the embedded player renders below if playback is unavailable"],
   },
 };
 
