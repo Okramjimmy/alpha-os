@@ -18,9 +18,9 @@ interface NeuralLinkProps {
 }
 
 const IDLE_ALPHA: Record<LinkAccent, number> = {
-  amber: 0.42,
-  cyan: 0.3,
-  magenta: 0.26,
+  amber: 0.62,
+  cyan: 0.6,
+  magenta: 0.5,
 };
 
 /**
@@ -41,14 +41,28 @@ function NeuralLinkImpl({ a, b, accent, bow, active, trunk }: NeuralLinkProps) {
 
   const color = hex(accent);
   const idleAlpha = IDLE_ALPHA[accent] * (trunk ? 1 : 0.75);
+  const idleWidth = trunk ? 1.3 : 1.0;
 
   return (
     <g>
+      {/* dark casing so cyan links stay legible against the cyan/aqua ground —
+          hue-matched colours otherwise wash out against a same-hue background */}
+      {!active && (
+        <path
+          d={path}
+          fill="none"
+          // neutral black casing, not panel's teal cast — a tinted casing
+          // would muddy the accent hue of the line drawn on top of it
+          stroke="rgba(0,0,0,0.4)"
+          strokeWidth={idleWidth + 1.4}
+          strokeLinecap="round"
+        />
+      )}
       <path
         d={path}
         fill="none"
         stroke={active ? color : rgba(accent, idleAlpha)}
-        strokeWidth={active ? 1.8 : trunk ? 1.1 : 0.8}
+        strokeWidth={active ? 1.8 : idleWidth}
         strokeLinecap="round"
         style={{
           transition: "stroke 0.5s ease, stroke-width 0.5s ease",

@@ -8,17 +8,16 @@ export default function Background() {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 80% 60% at 50% 45%, #0a3a44 0%, #062730 45%, #03171d 100%)",
+          background: "linear-gradient(135deg, #12002B 0%, #1E0645 30%, #3B0A78 60%, #6D28D9 100%)",
         }}
       />
       <ShaderBackground />
       <AmbientParticles />
+      {/* corner falloff — darker edges, brighter violet centre */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "radial-gradient(ellipse 120% 90% at 50% 50%, transparent 62%, rgba(3,18,23,0.55) 100%)",
+          background: "radial-gradient(ellipse 130% 95% at 50% 50%, transparent 60%, rgba(18,0,43,0.55) 100%)",
         }}
       />
     </div>

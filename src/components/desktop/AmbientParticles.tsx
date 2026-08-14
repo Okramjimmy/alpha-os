@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { rgbTuple } from "../../styles/palette";
 
-const CYAN = rgbTuple("cyan");
+// soft violet glint, in step with the purple ground
+const GLINT = rgbTuple("lineSoft");
 const AMBER = rgbTuple("amber");
 
 interface Particle {
@@ -11,7 +12,7 @@ interface Particle {
   vx: number;
   vy: number;
   a: number;
-  hue: "cyan" | "amber";
+  hue: "glint" | "amber";
   twinkle: number;
 }
 
@@ -39,8 +40,8 @@ export default function AmbientParticles({ count = 90 }: { count?: number }) {
           r: Math.random() * 1.3 + 0.3,
           vx: (Math.random() - 0.5) * 0.06,
           vy: (Math.random() - 0.5) * 0.06,
-          a: Math.random() * 0.5 + 0.15,
-          hue: Math.random() < 0.85 ? "cyan" : "amber",
+          a: Math.random() * 0.45 + 0.2,
+          hue: Math.random() < 0.85 ? "glint" : "amber",
           twinkle: Math.random() * Math.PI * 2,
         });
       }
@@ -71,7 +72,7 @@ export default function AmbientParticles({ count = 90 }: { count?: number }) {
         if (p.y < 0) p.y = height;
         if (p.y > height) p.y = 0;
         const flicker = 0.6 + Math.sin(p.twinkle) * 0.4;
-        const color = p.hue === "cyan" ? CYAN : AMBER;
+        const color = p.hue === "glint" ? GLINT : AMBER;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${color},${p.a * flicker})`;

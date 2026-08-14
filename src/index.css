@@ -9,8 +9,14 @@
    feeds the background shader; keep these hex values in step with it. */
 :root {
   color-scheme: dark;
-  --c-bg-0: #04161a;
-  --c-bg-1: #0b343c;
+  /* deep purple -> electric violet desktop ground — no cyan/aqua/teal */
+  --c-bg-0: #12002b;
+  --c-bg-1: #6d28d9;
+  --c-bg-dark-violet: #1e0645;
+  --c-bg-royal-purple: #3b0a78;
+  --c-bg-electric-purple: #8b5cf6;
+  --c-bg-soft-violet: #a78bfa;
+  /* dark glass panel fills, so DOM chrome stays legible over the ground */
   --c-panel: #04161c;
   --c-panel-raised: #051a21;
   --c-cyan: #4dd9e8;

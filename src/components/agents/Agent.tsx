@@ -93,15 +93,20 @@ function AgentImpl({ agent, onContextMenu, onOpenTool }: AgentProps) {
               style={{ width: ring + 6, height: ring + 6, background: style.color, opacity: 0.25 }}
             />
           )}
+          {/* dark backdrop disc so the ring reads on the bright ground
+              regardless of how close its hue sits to the background */}
+          <span
+            className="absolute inline-block rounded-full"
+            style={{ width: ring + 4, height: ring + 4, background: rgba("panel", 0.72) }}
+          />
           {/* outer ring */}
           <span
             className="absolute inline-block rounded-full transition-all"
             style={{
               width: ring,
               height: ring,
-              border: `1.5px ${style.dashed ? "dashed" : "solid"} ${style.color}`,
-              background: rgba("panel", 0.35),
-              boxShadow: `0 0 ${processing ? 20 : active ? 14 : 8}px ${style.color}77`,
+              border: `2px ${style.dashed ? "dashed" : "solid"} ${style.color}`,
+              boxShadow: `0 0 ${processing ? 20 : active ? 14 : 8}px ${style.color}aa`,
             }}
           />
           {/* inner nucleus */}

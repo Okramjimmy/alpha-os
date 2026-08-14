@@ -10,10 +10,12 @@ void main() {
 `;
 
 /**
- * Plasma-ribbon field. Groups of warped, drifting lines are accumulated
- * additively over a deep-teal ground, one group per accent colour, so the
- * cyan/amber/magenta ribbons read as separate strands of energy instead of a
- * single tinted band. uActivity is driven by the AI core state.
+ * Plasma-ribbon field over a deep purple -> electric violet ground. Groups of
+ * warped, drifting lines are accumulated additively in violet/magenta tones,
+ * one group per weight, so they read as luminous neon strands rather than a
+ * single tinted band. uActivity is driven by the AI core state. No cyan/aqua
+ * anywhere in this component — the identity is purple -> violet -> electric
+ * purple.
  */
 const FRAGMENT_SHADER = `
 precision highp float;
@@ -39,12 +41,18 @@ const float minOffsetSpread = 0.6;
 const float maxOffsetSpread = 2.0;
 const int linesPerGroup = 10;
 
-const vec3 CYAN = ${glsl("cyan")};
-const vec3 AMBER = ${glsl("amber")};
-const vec3 MAGENTA = ${glsl("magenta")};
+// luminous violet/purple ribbon tones, with a soft magenta highlight
+const vec3 LINE_ELECTRIC = ${glsl("lineElectric")};
+const vec3 LINE_VIOLET = ${glsl("lineViolet")};
+const vec3 LINE_MAGENTA = ${glsl("lineMagenta")};
 
-const vec3 BG_EDGE = ${glsl("bgEdge")};
-const vec3 BG_CENTER = ${glsl("bgCenter")};
+// deep purple -> electric violet ground
+const vec3 BG_DEEP_PURPLE = ${glsl("bgDeepPurple")};
+const vec3 BG_DARK_VIOLET = ${glsl("bgDarkViolet")};
+const vec3 BG_ROYAL_PURPLE = ${glsl("bgRoyalPurple")};
+const vec3 BG_VIBRANT_VIOLET = ${glsl("bgVibrantViolet")};
+const vec3 BG_ELECTRIC_PURPLE = ${glsl("bgElectricPurple")};
+const vec3 BG_SOFT_VIOLET = ${glsl("bgSoftViolet")};
 
 #define drawCircle(pos, radius, coord) smoothstep(radius + gridSmoothWidth, radius, length(coord - (pos)))
 #define drawSmoothLine(pos, halfWidth, t) smoothstep(halfWidth, 0.0, abs(pos - (t)))
@@ -95,22 +103,40 @@ void main() {
   space.y += random(space.x * warpFrequency + iTime * warpSpeed) * warpAmplitude * (0.5 + horizontalFade);
   space.x += random(space.y * warpFrequency + iTime * warpSpeed + 2.0) * warpAmplitude * horizontalFade;
 
-  // deep teal ground with a soft centre glow behind the AI core
+  // smooth 135deg multi-stop ground: deep purple -> dark violet -> royal
+  // purple -> vibrant violet, diagonal across the viewport, dark at the
+  // edges and brighter purple toward the centre
   vec2 centered = (uv - 0.5) * vec2(iResolution.x / iResolution.y, 1.0);
-  float radial = 1.0 - smoothstep(0.0, 0.85, length(centered));
-  vec3 bg = mix(BG_EDGE, BG_CENTER, radial);
+  float diag = clamp((uv.x + (1.0 - uv.y)) * 0.5, 0.0, 1.0);
+  vec3 bg;
+  if (diag < 0.30) {
+    bg = mix(BG_DEEP_PURPLE, BG_DARK_VIOLET, diag / 0.30);
+  } else if (diag < 0.60) {
+    bg = mix(BG_DARK_VIOLET, BG_ROYAL_PURPLE, (diag - 0.30) / 0.30);
+  } else {
+    bg = mix(BG_ROYAL_PURPLE, BG_VIBRANT_VIOLET, (diag - 0.60) / 0.40);
+  }
 
-  float boost = 0.75 + uActivity * 0.65;
+  // subtle radial violet illumination behind the shader waves, centred
+  float radial = 1.0 - smoothstep(0.0, 0.9, length(centered));
+  bg = mix(bg, BG_ELECTRIC_PURPLE, radial * 0.22);
+
+  // soft violet accent tucked into the far corners only, for depth
+  float cornerFactor = smoothstep(0.65, 1.25, length(centered));
+  bg = mix(bg, BG_SOFT_VIOLET, cornerFactor * 0.06);
+
+  float boost = 0.7 + uActivity * 0.55;
   vec3 lines = vec3(0.0);
-  lines += drawGroup(space, horizontalFade, 0.0, CYAN, 0.30);
-  lines += drawGroup(space, horizontalFade, 7.3, AMBER, 0.13);
-  lines += drawGroup(space, horizontalFade, 13.9, MAGENTA, 0.08);
+  lines += drawGroup(space, horizontalFade, 0.0, LINE_ELECTRIC, 0.24);
+  lines += drawGroup(space, horizontalFade, 7.3, LINE_VIOLET, 0.16);
+  lines += drawGroup(space, horizontalFade, 13.9, LINE_MAGENTA, 0.10);
 
-  // vignette so the spatial canvas falls off toward the corners
-  float vignette = 1.0 - smoothstep(0.55, 1.15, length(centered));
+  // vignette so the spatial canvas falls off toward the corners — darker
+  // edges, brighter purple centre, per the requested depth/contrast
+  float vignette = 1.0 - smoothstep(0.55, 1.2, length(centered)) * 0.4;
   // and pull the ribbons back behind the AI core so it stays legible
   float coreClear = smoothstep(0.09, 0.30, length(centered));
-  vec3 col = bg + lines * boost * mix(0.55, 1.0, vignette) * mix(0.25, 1.0, coreClear);
+  vec3 col = bg + lines * boost * vignette * mix(0.25, 1.0, coreClear);
 
   gl_FragColor = vec4(col, 1.0);
 }

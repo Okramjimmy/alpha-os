@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSystemStore } from "../../stores/systemStore";
 import { WEATHER, USER_NAME, TICKER_LINES } from "../../data/mockData";
+import { rgba } from "../../styles/palette";
 
 function useClock() {
   const [now, setNow] = useState(new Date());
@@ -43,9 +44,11 @@ export default function SystemHUD() {
         }}
       />
 
+      {/* solid dark backdrop, not a fade — the bright ground needs a firm
+          panel behind text or contrast collapses well before the edge */}
       <div
-        className="absolute top-6 left-6 hud-fade-in flex flex-col gap-1 pointer-events-none max-w-xs px-3 py-2.5 -mx-3 -my-2.5 rounded-lg"
-        style={{ background: "linear-gradient(135deg, rgba(4,22,28,0.55), rgba(4,22,28,0) 70%)" }}
+        className="absolute top-6 left-6 hud-fade-in flex flex-col gap-1 pointer-events-none max-w-xs px-3.5 py-3 rounded-xl border"
+        style={{ background: rgba("panel", 0.62), borderColor: rgba("cyan", 0.12) }}
       >
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-semibold" style={{ color: "#eef6f7" }}>{WEATHER.temp}°C</span>
@@ -69,7 +72,10 @@ export default function SystemHUD() {
       </div>
 
       <div className="absolute top-6 right-6 hud-fade-in flex items-start gap-3 pointer-events-none">
-        <div className="flex flex-col items-end gap-0.5">
+        <div
+          className="flex flex-col items-end gap-0.5 px-3.5 py-3 rounded-xl border"
+          style={{ background: rgba("panel", 0.62), borderColor: rgba("cyan", 0.12) }}
+        >
           <span className="text-xl font-semibold" style={{ color: "#eef6f7" }}>{time}</span>
           <span className="text-[10px] uppercase tracking-widest" style={{ color: "var(--c-text-dim)" }}>{date}</span>
           <div className="flex items-center gap-1.5 mt-1">
@@ -87,7 +93,7 @@ export default function SystemHUD() {
         </div>
         <div
           className="flex items-center justify-center gap-0.5 h-6 w-9 rounded-full border pointer-events-auto"
-          style={{ borderColor: "var(--c-cyan-dim)", background: "rgba(4,22,28,0.55)" }}
+          style={{ borderColor: rgba("cyan", 0.12), background: rgba("panel", 0.62) }}
         >
           <span className="rounded-full" style={{ width: 3, height: 3, background: "var(--c-text-dim)" }} />
           <span className="rounded-full" style={{ width: 3, height: 3, background: "var(--c-text-dim)" }} />
