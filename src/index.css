@@ -17,6 +17,7 @@
   --c-text: #cfe9ec;
   --c-text-dim: #6f8f94;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: -apple-system, "Inter", "SF Pro Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 }
 
 * {
@@ -32,9 +33,13 @@ html, body, #root {
 body {
   background: var(--c-bg-0);
   color: var(--c-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 ::selection {

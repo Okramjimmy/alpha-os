@@ -23,9 +23,21 @@ interface AgentStoreState {
   runActivityChain: (chain: string[]) => void;
 }
 
+const INITIAL_STATES: Partial<Record<string, AgentState>> = {
+  sales: "processing",
+  crm: "processing",
+  engineering: "processing",
+  design: "processing",
+  email: "error",
+  developer: "waiting",
+  ops: "waiting",
+  analytics: "waiting",
+  social: "waiting",
+};
+
 const initialAgents: Record<string, AgentRuntime> = {};
 for (const a of AGENTS) {
-  initialAgents[a.id] = { ...a, state: "idle", selected: false };
+  initialAgents[a.id] = { ...a, state: INITIAL_STATES[a.id] ?? "idle", selected: false };
 }
 
 export const useAgentStore = create<AgentStoreState>((set, get) => ({

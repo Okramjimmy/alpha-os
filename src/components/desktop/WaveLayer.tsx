@@ -17,6 +17,10 @@ const WAVES: WaveSpec[] = [
   { baseY: 0.5, amplitude: 70, frequency: 0.36, speed: 0.02, phase: 2.1, color: "rgba(77,217,232,0.10)", lineWidth: 1.1, glow: 14, drift: 0.19 },
   { baseY: 0.68, amplitude: 34, frequency: 0.8, speed: 0.03, phase: 4.4, color: "rgba(232,179,77,0.07)", lineWidth: 1, glow: 8, drift: 0.44 },
   { baseY: 0.82, amplitude: 90, frequency: 0.18, speed: 0.006, phase: 1.2, color: "rgba(77,217,232,0.05)", lineWidth: 2, glow: 20, drift: 0.09 },
+  // bold sweeping ribbons — the vivid multicolor bands
+  { baseY: 0.22, amplitude: 130, frequency: 0.14, speed: 0.009, phase: 3.4, color: "rgba(77,217,232,0.22)", lineWidth: 2.2, glow: 22, drift: 0.06 },
+  { baseY: 0.58, amplitude: 150, frequency: 0.11, speed: 0.007, phase: 5.6, color: "rgba(232,179,77,0.16)", lineWidth: 2, glow: 24, drift: 0.05 },
+  { baseY: 0.44, amplitude: 110, frequency: 0.16, speed: 0.011, phase: 0.7, color: "rgba(232,90,158,0.12)", lineWidth: 1.6, glow: 20, drift: 0.08 },
 ];
 
 export default function WaveLayer() {

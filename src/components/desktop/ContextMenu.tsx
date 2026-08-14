@@ -44,7 +44,7 @@ export default function ContextMenu({ state, onClose, onOpen, onInspect, onStart
   return (
     <div
       ref={ref}
-      className="fixed z-[999] w-44 border backdrop-blur-sm py-1"
+      className="fixed z-[999] w-44 border backdrop-blur-sm py-1 font-mono"
       style={{
         left: state.x,
         top: state.y,

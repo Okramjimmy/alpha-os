@@ -24,8 +24,8 @@ export interface ToolDef {
 
 /** floating positions — scattered, never a grid */
 export const TOOLS: ToolDef[] = [
-  { id: "weather", title: "WEATHER", x: 24, y: 88, width: 300, height: 240 },
-  { id: "system", title: "SYSTEM", x: 1140, y: 70, width: 320, height: 200 },
+  { id: "weather", title: "WEATHER", x: 24, y: 200, width: 300, height: 240 },
+  { id: "system", title: "SYSTEM", x: 1230, y: 130, width: 320, height: 200 },
   { id: "memory", title: "MEMORY", x: 1200, y: 330, width: 320, height: 200 },
   { id: "terminal", title: "TERMINAL", x: 560, y: 600, width: 460, height: 300 },
   { id: "research", title: "RESEARCH", x: 90, y: 330, width: 340, height: 260 },
@@ -34,9 +34,9 @@ export const TOOLS: ToolDef[] = [
   { id: "browser", title: "BROWSER", x: 780, y: 760, width: 420, height: 300 },
   { id: "code", title: "CODE", x: 900, y: 450, width: 460, height: 320 },
   { id: "calendar", title: "CALENDAR", x: 340, y: 690, width: 340, height: 260 },
-  { id: "email", title: "EMAIL", x: 700, y: 110, width: 400, height: 300 },
+  { id: "email", title: "EMAIL", x: 520, y: 235, width: 400, height: 300 },
   { id: "notes", title: "NOTES", x: 990, y: 740, width: 320, height: 260 },
-  { id: "projects", title: "PROJECTS", x: 160, y: 150, width: 360, height: 260 },
+  { id: "projects", title: "PROJECTS", x: 160, y: 190, width: 360, height: 260 },
 ];
 
 export const REGISTRY: Record<ToolId, { title: string; width: number; height: number }> = {

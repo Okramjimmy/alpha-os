@@ -2,12 +2,12 @@ import { memo, useState } from "react";
 import { useAgentStore, type AgentRuntime } from "../../stores/agentStore";
 import { useDrag } from "../../hooks/useDrag";
 
-const STATE_COLOR: Record<AgentRuntime["state"], string> = {
-  idle: "#4dd9e8",
-  active: "#4dd9e8",
-  processing: "#e8b34d",
-  waiting: "#6f8f94",
-  error: "#e85a4d",
+const STATE_STYLE: Record<AgentRuntime["state"], { color: string; dashed: boolean; filled: boolean }> = {
+  idle: { color: "#4dd9e8", dashed: false, filled: false },
+  active: { color: "#4dd9e8", dashed: false, filled: true },
+  processing: { color: "#e8b34d", dashed: false, filled: true },
+  waiting: { color: "#7fa3a8", dashed: true, filled: false },
+  error: { color: "#e85a9e", dashed: true, filled: false },
 };
 
 interface AgentProps {
@@ -34,8 +34,10 @@ function AgentImpl({ agent, onContextMenu, onOpenTool }: AgentProps) {
     onEnd: () => setDragging(false),
   });
 
-  const color = STATE_COLOR[agent.state];
+  const style = STATE_STYLE[agent.state];
   const processing = agent.state === "processing";
+  const active = dragging || agent.selected;
+  const nodeSize = active ? 22 : 18;
 
   return (
     <div
@@ -44,7 +46,7 @@ function AgentImpl({ agent, onContextMenu, onOpenTool }: AgentProps) {
         left: `${agent.x}%`,
         top: `${agent.y}%`,
         transform: "translate(-50%, -50%)",
-        zIndex: dragging || agent.selected ? 40 : 20,
+        zIndex: active ? 40 : 20,
         touchAction: "none",
       }}
       onPointerDown={onPointerDown}
@@ -54,35 +56,30 @@ function AgentImpl({ agent, onContextMenu, onOpenTool }: AgentProps) {
       }}
       onDoubleClick={() => onOpenTool(agent.id)}
     >
-      <div className="flex flex-col items-center gap-1 group cursor-grab active:cursor-grabbing">
-        <span
-          className="text-[10px] tracking-wider uppercase whitespace-nowrap transition-opacity"
-          style={{ color: "var(--c-text)", opacity: dragging || agent.selected ? 1 : 0.75 }}
-        >
-          {agent.name}
-        </span>
-        <div className="relative flex items-center justify-center" style={{ width: 20, height: 20 }}>
+      <div className="flex flex-col items-center gap-2 group cursor-grab active:cursor-grabbing">
+        <div className="relative flex items-center justify-center" style={{ width: 28, height: 28 }}>
           {processing && (
             <span
               className="absolute inline-block rounded-full animate-ping"
-              style={{ width: 20, height: 20, background: color, opacity: 0.35 }}
+              style={{ width: 26, height: 26, background: style.color, opacity: 0.3 }}
             />
           )}
           <span
-            className="relative inline-block rounded-full transition-transform"
+            className="relative inline-block rounded-full transition-all"
             style={{
-              width: agent.selected || dragging ? 10 : 8,
-              height: agent.selected || dragging ? 10 : 8,
-              background: color,
-              boxShadow: `0 0 ${processing ? 16 : 8}px ${color}`,
+              width: nodeSize,
+              height: nodeSize,
+              border: `2px ${style.dashed ? "dashed" : "solid"} ${style.color}`,
+              background: style.filled ? `${style.color}33` : "rgba(4,14,20,0.4)",
+              boxShadow: `0 0 ${processing ? 18 : active ? 12 : 6}px ${style.color}88`,
             }}
           />
         </div>
         <span
-          className="text-[8px] uppercase tracking-widest opacity-0 group-hover:opacity-60 transition-opacity whitespace-nowrap"
-          style={{ color: "var(--c-text-dim)" }}
+          className="text-[13px] font-semibold whitespace-nowrap transition-opacity"
+          style={{ color: "#eef6f7", opacity: active ? 1 : 0.88, textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}
         >
-          {agent.role}
+          {agent.name}
         </span>
       </div>
     </div>

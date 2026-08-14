@@ -86,6 +86,16 @@ export const NOTES = [
   "connect finance agent to CRM link",
 ];
 
+export const USER_NAME = "Jimmy";
+
+export const TICKER_LINES = [
+  "the first successful trans-atlantic submarine headphone signal entered service",
+  "neural-index synced 12,483 embeddings across 6 knowledge domains",
+  "signal-relay throughput steady at 94 Mbps across 4 peers",
+  "researcher agent indexed 3 new sources in the last cycle",
+  "finance agent reconciled quarterly ledgers without anomalies",
+];
+
 export const TERMINAL_HELP = [
   "system status",
   "agents",

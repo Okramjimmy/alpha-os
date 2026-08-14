@@ -29,7 +29,7 @@ export default function Tool({ tool }: { tool: ToolDef }) {
       }}
     >
       <div
-        className="flex items-center gap-1.5 px-2 py-1 border text-[9px] uppercase tracking-widest transition-all group-hover:brightness-125"
+        className="font-mono flex items-center gap-1.5 px-2 py-1 border text-[9px] uppercase tracking-widest transition-all group-hover:brightness-125"
         style={{
           borderColor: "var(--c-cyan-dim)",
           color: "var(--c-text-dim)",
