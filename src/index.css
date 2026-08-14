@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: local("JetBrains Mono"), local("IBM Plex Mono"), local("SF Mono");
+}
+
+:root {
+  color-scheme: dark;
+  --c-bg-0: #02070b;
+  --c-bg-1: #04121a;
+  --c-bg-2: #061a24;
+  --c-cyan: #4dd9e8;
+  --c-cyan-dim: #1c5a63;
+  --c-amber: #e8b34d;
+  --c-amber-dim: #6b551f;
+  --c-text: #cfe9ec;
+  --c-text-dim: #6f8f94;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--c-bg-0);
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(77, 217, 232, 0.25);
+}
+
+/* thin, unobtrusive scrollbars for TUI windows */
+.tui-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.tui-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.tui-scroll::-webkit-scrollbar-thumb {
+  background: var(--c-cyan-dim);
+  border-radius: 3px;
+}
+
+@keyframes blink-cursor {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.tui-cursor {
+  animation: blink-cursor 1.1s steps(1) infinite;
+}
+
+@keyframes hud-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hud-fade-in {
+  animation: hud-fade-in 0.6s ease both;
+}
