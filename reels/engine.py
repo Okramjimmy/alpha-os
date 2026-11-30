@@ -355,6 +355,28 @@ def v_checklist(img, d, lt, dur, th, items, title=None, bad=False):
         d.text((200, y + (rh - 24) // 2), txt, font=fit(txt, 44, 780), fill=mix(COL["w"], BGC, a), anchor="lm")
 
 
+def v_hook(img, d, lt, dur, th, lines, ic=None):
+    """First ~4.6s: scroll-stopper. Photo glitches into a deepfake, then 'but you can fight back'."""
+    if lt >= 4.6:
+        return v_big(img, d, lt - 4.6, dur - 4.6, th, lines, ic)
+    if lt < 2.5:
+        a = eo(lt / .2)
+        d.text((540, 300), "YOUR INSTAGRAM PHOTO", font=fit("YOUR INSTAGRAM PHOTO", 74, 980), fill=mix(COL["w"], BGC, a), anchor="mm")
+        tile = Image.new("RGB", (460, 460), (24, 26, 50)); art_face(ImageDraw.Draw(tile), (0, 0, 460, 460), lt > 1.2, lt)
+        img.paste(tile.resize((880, 880), Image.NEAREST), (100, 380))
+        if lt > 1.2:
+            b = eo((lt - 1.2) / .15); sh = int(10 * math.sin(lt * 60))
+            d.text((540 + sh, 1370), "= DEEPFAKE", font=font(FB, 120), fill=mix(COL["red"], BGC, b), anchor="mm")
+            d.text((540, 1490), "in minutes", font=font(FB, 58), fill=mix(COL["w"], BGC, b), anchor="mm")
+            if lt < 1.4:
+                img.paste(Image.blend(img, Image.new("RGB", img.size, COL["red"]), .35 * (1 - (lt - 1.2) / .2)))
+    else:
+        a = eo((lt - 2.5) / .25)
+        icon(d, "shield", 540, 460, th, lt)
+        d.text((540, 800 + (1 - a) * 40), "BUT YOU CAN", font=font(FB, 100), fill=mix(COL["w"], BGC, a), anchor="mm")
+        d.text((540, 940 + (1 - a) * 40), "FIGHT BACK", font=font(FB, 128), fill=mix(th["acc"], BGC, a), anchor="mm")
+
+
 def v_cta(img, d, lt, dur, th, keyword, what="the GitHub repo"):
     t = lt / dur; p = 1 + .03 * math.sin(lt * 6)
     d.text((540, 520), "Comment", font=font(FB, 88), fill=COL["w"], anchor="mm")
@@ -367,7 +389,7 @@ def v_cta(img, d, lt, dur, th, keyword, what="the GitHub repo"):
 
 
 VIS = dict(big=v_big, numgrid=v_numgrid, compare=v_compare, flow=v_flow, tokens=v_tokens,
-           bars=v_bars, checklist=v_checklist, hidden=v_hidden, unlearn=v_unlearn, cta=v_cta)
+           bars=v_bars, hook=v_hook, checklist=v_checklist, hidden=v_hidden, unlearn=v_unlearn, cta=v_cta)
 
 
 # ---------- captions / frame ----------
@@ -396,7 +418,7 @@ def scene_dur(vo): return round(len(vo.split()) / WPM + .5, 2)
 def render(reel, out_path, max_seconds=None):
     th = dict(acc=reel["acc"]); bg = make_bg(reel["acc"])
     scenes = reel["scenes"]
-    for s in scenes: s["dur"] = scene_dur(s["vo"])
+    for s in scenes: s["dur"] = s.get("fixed") or scene_dur(s["vo"])
     total = sum(s["dur"] for s in scenes)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
