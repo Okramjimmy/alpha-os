@@ -14,10 +14,10 @@ def write_script(r, d):
     t = 0; rows = []
     for i, s in enumerate(r["scenes"], 1):
         dur = scene_dur(s["vo"]); rows.append(f"| {i} | {ts(t)}-{ts(t + dur)} | {s['vis']} | {s['vo']} |"); t += dur
-    caption = f"{r['title']}\n\nComment \"{r['kw']}\" and I'll send you the resources. Follow for more hidden AI research.\n\n{r['hashtags']}"
+    caption = f"{r['title']}\n\nFollow for more ways to stay safe from AI. Share this with someone who needs it.\n\n{r['hashtags']}"
     open(os.path.join(d, "script.md"), "w").write(
-        f"# {r['title']}\n\nLength: {ts(t)} | Pace: ~{WPM*60:.0f} words/min | CTA keyword: **{r['kw']}**\n\n"
-        f"## Voice-over (record this, one take is fine - captions on screen follow the same pacing)\n\n"
+        f"# {r['title']}\n\nLength: {ts(t)} | Pace: ~{WPM*60:.0f} words/min | On-screen captions: none (voice-over only)\n\n"
+        f"## Voice-over (scenes are timed to this pace; record it in one take)\n\n"
         f"| # | Time | Visual | Say this |\n|---|---|---|---|\n" + "\n".join(rows) +
         f"\n\n## Accuracy note\n{r['note']}\n\n## Sources to link / verify before posting\n{r['sources']}\n\n"
         f"## Post caption\n```\n{caption}\n```\n")

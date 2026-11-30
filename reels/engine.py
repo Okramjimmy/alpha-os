@@ -154,6 +154,24 @@ def art_dog(d, box, noise, lt):
     d.arc((cx - 40, cy + 30, cx + 40, cy + 85), 10, 170, fill=(40, 30, 30), width=6)
 
 
+def art_face(d, box, glitch, lt):
+    x, y, w, h = box; cx, cy = x + w // 2, y + h // 2
+    sk = (232, 188, 152); hair = (60, 40, 30)
+    d.ellipse((cx - 120, cy - 150, cx + 120, cy + 120), fill=hair)
+    d.ellipse((cx - 100, cy - 110, cx + 100, cy + 130), fill=sk)
+    d.rectangle((cx - 100, cy - 120, cx + 100, cy - 70), fill=hair)
+    off = 26 if glitch else 0
+    for ex in (-42, 42):
+        d.ellipse((cx + ex - 14 + (off if ex > 0 else -off // 2), cy - 25 + (off if ex > 0 else 0), cx + ex + 14 + (off if ex > 0 else -off // 2), cy + 3 + (off if ex > 0 else 0)), fill=(30, 30, 30))
+    d.arc((cx - 40 + off, cy + 30, cx + 40 + off, cy + 85), 10, 170, fill=(150, 50, 60), width=7)
+    if glitch:
+        rng = random.Random(int(lt * 8))
+        for _ in range(9):
+            yy = y + rng.randint(40, h - 60); hh = rng.randint(8, 22); sh = rng.randint(-60, 60)
+            seg = (rng.randint(0, 255), rng.randint(0, 255), rng.randint(0, 255))
+            d.rectangle((x + 40 + max(0, sh), yy, x + w - 40 + min(0, sh), yy + hh), fill=seg)
+
+
 def art_wave(d, box, noise, lt):
     x, y, w, h = box; cy = y + h // 2; rng = random.Random(3)
     pts = []
@@ -187,10 +205,10 @@ def v_compare(img, d, lt, dur, th, art, left, right, note=None):
     t = lt / dur; bw = 460; y0 = 470; bh = 460
     for k, (title, verdict, conf, cn) in enumerate((left, right)):
         x0 = 60 + k * 500; a = eo((t - .02 - .08 * k) / .15)
-        d.text((x0 + bw // 2, y0 - 50), title, font=font(FB, 44), fill=mix(COL["w"], BGC, a), anchor="mm")
+        d.text((x0 + bw // 2, y0 - 50), title, font=fit(title, 44, bw), fill=mix(COL["w"], BGC, a), anchor="mm")
         d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=28, fill=mix((24, 26, 50), BGC, a), outline=mix(COL["mute"], BGC, a), width=3)
         if a > .5:
-            {"dog": art_dog, "wave": art_wave, "person": art_person}[art](d, (x0, y0, bw, bh), k == 1, lt)
+            {"dog": art_dog, "face": art_face, "wave": art_wave, "person": art_person}[art](d, (x0, y0, bw, bh), k == 1, lt)
             if art == "person" and k == 0:
                 d.rectangle((x0 + 90, y0 + 60, x0 + bw - 90, y0 + 420), outline=COL["grn"], width=6)
                 d.text((x0 + 92, y0 + 38), "person 97%", font=font(FM, 30), fill=COL["grn"], anchor="lm")
@@ -323,6 +341,20 @@ def v_unlearn(img, d, lt, dur, th, mode="retrain"):
         d.text((540, 1330), msg, font=font(FB, 44), fill=COL["grn"], anchor="mm")
 
 
+def v_checklist(img, d, lt, dur, th, items, title=None, bad=False):
+    t = lt / dur; n = len(items); rh = 170; y0 = 770 - (n * rh) // 2 + 20
+    if title:
+        d.text((540, y0 - 70), title, font=font(FB, 50), fill=COL["mute"], anchor="mm")
+    for i, txt in enumerate(items):
+        a = eo((t - i / n * .8) / .12); y = y0 + i * rh + (1 - a) * 30
+        c = COL["red"] if bad else COL["grn"]
+        d.rounded_rectangle((70, y, 1010, y + rh - 24), radius=30, fill=mix((26, 28, 54), BGC, a), outline=mix(th["acc"], BGC, a), width=3)
+        d.ellipse((100, y + 28, 170, y + 98), fill=mix(c, BGC, a))
+        d.line([(115, y + 64), (132, y + 82), (158, y + 44)] if not bad else [(118, y + 46), (152, y + 80)], fill=(10, 10, 20), width=8)
+        if bad: d.line([(152, y + 46), (118, y + 80)], fill=(10, 10, 20), width=8)
+        d.text((200, y + (rh - 24) // 2), txt, font=fit(txt, 44, 780), fill=mix(COL["w"], BGC, a), anchor="lm")
+
+
 def v_cta(img, d, lt, dur, th, keyword, what="the GitHub repo"):
     t = lt / dur; p = 1 + .03 * math.sin(lt * 6)
     d.text((540, 520), "Comment", font=font(FB, 88), fill=COL["w"], anchor="mm")
@@ -335,7 +367,7 @@ def v_cta(img, d, lt, dur, th, keyword, what="the GitHub repo"):
 
 
 VIS = dict(big=v_big, numgrid=v_numgrid, compare=v_compare, flow=v_flow, tokens=v_tokens,
-           bars=v_bars, hidden=v_hidden, unlearn=v_unlearn, cta=v_cta)
+           bars=v_bars, checklist=v_checklist, hidden=v_hidden, unlearn=v_unlearn, cta=v_cta)
 
 
 # ---------- captions / frame ----------
@@ -377,10 +409,10 @@ def render(reel, out_path, max_seconds=None):
             lt = k / FPS
             if max_seconds and gt + lt > max_seconds: break
             img = bg.copy(); d = ImageDraw.Draw(img)
+            VIS[s["vis"]](img, d, lt, s["dur"], th, **s.get("kw", {}))
+            shifted = bg.copy(); shifted.paste(img.crop((0, 0, W, H - 230)), (0, 230)); img = shifted; d = ImageDraw.Draw(img)
             d.rounded_rectangle((50, 80, 50 + font(FB, 34).getlength(reel["tag"]) + 50, 140), radius=30, fill=mix(th["acc"], BGC, .3), outline=th["acc"], width=3)
             d.text((75, 110), reel["tag"], font=font(FB, 34), fill=COL["w"], anchor="lm")
-            VIS[s["vis"]](img, d, lt, s["dur"], th, **s.get("kw", {}))
-            caption(d, s["vo"], lt, s["dur"], th)
             d.rectangle((0, 0, int(W * (gt + lt) / total), 10), fill=th["acc"])
             p.stdin.write(img.tobytes())
         gt += s["dur"]
