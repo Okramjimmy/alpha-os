@@ -76,7 +76,7 @@ def main():
     synth(total, os.path.join(OUT, "_X.wav"))
     final = os.path.join(OUT, "reel_voiced.mp4")
     fc = ("[1:a]loudnorm=I=-16:TP=-1.5,adelay=500|500,apad,asplit[v][vs];"
-          "[2:a]volume=0.55[m];[m][vs]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=500[md];"
+          "[2:a]volume=0.28[m];[m][vs]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=500[md];"
           "[3:a]volume=0.9[fx];[v][md][fx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[a]")
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", VOICE, "-i", os.path.join(OUT, "_music.wav"), "-i", os.path.join(OUT, "_sfx.wav"),
                            "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-t", f"{total:.2f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final])
