@@ -136,11 +136,11 @@ async function init(){
  mcp.watchTool("Google Sheets","get_values",input,e=>{
   if(e.type==="data")apply(e);
   else if(e.type!=="data"&&e.type!=="error"){dbg("event "+e.type,e)}
-  else if(e.type==="error"){$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.error&&e.error.message||e.message||"unknown error")))}
+  else if(e.type==="error"){if(jobs.length){$("fresh").textContent="Showing saved copy from 3 Dec 2026 (live sheet needs the Google Sheets connector)";return}$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.error&&e.error.message||e.message||"unknown error")))}
  },{refetchInterval:60000});
- const pull=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.message||e.code||e)))}};
+ const pull=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){if(jobs.length)return;$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.message||e.code||e)))}};
  setTimeout(()=>{if(!live)pull()},6000);
- $("refresh").onclick=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){$("err").innerHTML="";$("err").append(el("div","err","Refresh failed: "+(e.message||e)))}};
+ $("refresh").onclick=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){if(jobs.length){$("fresh").textContent="Live refresh unavailable here; showing saved copy";return}$("err").innerHTML="";$("err").append(el("div","err","Refresh failed: "+(e.message||e)))}};
 }
 init();
 </script></body></html>
