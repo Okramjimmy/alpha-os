@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Job Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#14161f;--mut:#6b7186;--line:#e4e7f0;--acc:#4f46e5;--accs:#eef0ff;--gov:#0f766e;--govs:#e1f6f3;--pri:#b45309;--pris:#fdf0dc;--bad:#dc2626;--bads:#fde8e8;--ok:#16a34a;--oks:#e3f6e9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#171a24;--ink:#eceef6;--mut:#8f95ab;--line:#272b3a;--acc:#8b87ff;--accs:#23264a;--gov:#4fd1c1;--govs:#12302d;--pri:#f5b25c;--pris:#3a2a12;--bad:#ff7b7b;--bads:#3b1d1d;--ok:#5fd68a;--oks:#14301f}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}.sub{color:var(--mut);font-size:13px}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:24px;letter-spacing:-.02em}.stat span{color:var(--mut);font-size:12px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.filters input,.filters select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 14px;color:var(--mut);font-size:13px}
+.bar a{color:var(--acc);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,22,40,.08)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h3{margin:0;font-size:16px;line-height:1.3}.emp{color:var(--mut);font-size:13px}
+.badge{font-size:11px;font-weight:600;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.gov{background:var(--govs);color:var(--gov)}.pri{background:var(--pris);color:var(--pri)}.oth{background:var(--accs);color:var(--acc)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:12.5px}
+.meta div span{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.dl{font-size:12px;font-weight:600;border-radius:8px;padding:5px 9px;display:inline-block}
+.dl.ok{background:var(--oks);color:var(--ok)}.dl.soon{background:var(--pris);color:var(--pri)}.dl.bad{background:var(--bads);color:var(--bad)}.dl.na{background:var(--accs);color:var(--acc)}
+.match{font-size:12.5px;background:var(--accs);border-radius:10px;padding:8px 10px}
+details summary{cursor:pointer;color:var(--acc);font-weight:500;font-size:13px}
+details p{white-space:pre-wrap;margin:8px 0 0;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.foot{display:flex;gap:8px;margin-top:auto;align-items:center;justify-content:space-between}
+.apply{background:var(--acc);color:#fff;text-decoration:none;border-radius:10px;padding:9px 16px;font-weight:600;font-size:13px}
+.apply.off{background:var(--line);color:var(--mut);pointer-events:none}
+.st{font-size:12px;color:var(--mut)}
+.empty{text-align:center;padding:60px 20px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.err{background:var(--bads);color:var(--bad);padding:12px 14px;border-radius:12px;margin-bottom:12px}
+</style></head><body><div class="wrap">
+<header><div><h1>Job Board</h1><div class="sub" id="fresh">Connecting to Google Sheet…</div></div>
+<button class="btn" id="refresh">↻ Refresh</button></header>
+<div id="err"></div>
+<div class="stats" id="stats"></div>
+<div class="filters">
+<input class="q" id="q" placeholder="Search title, employer, location, description…">
+<select id="fType"></select><select id="fLoc"></select><select id="fQual"></select><select id="fStatus"></select>
+<select id="sort"><option value="deadline">Sort: Closing soon</option><option value="found">Sort: Newest found</option><option value="title">Sort: Title A–Z</option></select>
+</div>
+<div class="bar"><span id="count"></span><a id="clear">Clear filters</a></div>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+const SHEET="10AshhPSNnRY7I1ayk7LsGNWReq5lXLQWRsZfmyOnax8",RANGE="Sheet1!A1:Z1000";
+const $=id=>document.getElementById(id);
+let jobs=[],mcp=null;
+const KEYS=["found","title","employer","location","type","qual","exp","salary","last","posted","match","desc","link","status"];
+function parseDate(s){if(!s)return null;s=String(s).trim();let d=new Date(s);if(!isNaN(d))return d;
+ const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1]);if(!isNaN(d))return d}return null}
+function extractRows(p){
+ if(p==null)return[];
+ if(typeof p==="string"){try{return extractRows(JSON.parse(p))}catch(e){return[]}}
+ if(Array.isArray(p)){ if(p.length&&p[0]&&p[0].text)return extractRows(p[0].text); return p}
+ if(p.values)return p.values; if(p.content)return extractRows(p.content);
+ if(p.structuredContent)return extractRows(p.structuredContent);
+ if(p.result)return extractRows(p.result);return[]}
+function build(rows){
+ if(!rows.length)return[];
+ const head=rows[0].map(h=>String(h).toLowerCase());
+ const idx=KEYS.map((k,i)=>{const alts={found:"date found",title:"job title",employer:"employer",location:"location",type:"govt",qual:"qualification",exp:"experience",salary:"salary",last:"last date",posted:"posted",match:"match",desc:"description",link:"link",status:"status"};const j=head.findIndex(h=>h.includes(alts[k]));return j>=0?j:i});
+ return rows.slice(1).filter(r=>r&&r.some(c=>String(c||"").trim())).map(r=>{const o={};KEYS.forEach((k,i)=>o[k]=String(r[idx[i]]??"").trim());o.lastD=parseDate(o.last);o.foundD=parseDate(o.found);return o}).filter(o=>o.title||o.employer)}
+function opts(sel,label,vals){const cur=sel.value;sel.innerHTML="";const a=new Option(label,"");sel.add(a);[...new Set(vals.filter(Boolean))].sort().forEach(v=>sel.add(new Option(v,v)));sel.value=[...sel.options].some(o=>o.value===cur)?cur:""}
+function days(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+ const q=$("q").value.toLowerCase(),T=$("fType").value,L=$("fLoc").value,Q=$("fQual").value,S=$("fStatus").value;
+ let list=jobs.filter(j=>(!T||j.type===T)&&(!L||j.location===L)&&(!Q||j.qual===Q)&&(!S||j.status===S)&&(!q||[j.title,j.employer,j.location,j.desc,j.match,j.qual].join(" ").toLowerCase().includes(q)));
+ const s=$("sort").value;
+ list.sort((a,b)=>s==="title"?a.title.localeCompare(b.title):s==="found"?(b.foundD||0)-(a.foundD||0):((a.lastD?a.lastD.getTime():9e15)-(b.lastD?b.lastD.getTime():9e15)));
+ $("count").textContent=`Showing ${list.length} of ${jobs.length} jobs`;
+ const g=$("grid");g.innerHTML="";
+ if(!list.length){const e=el("div","empty",jobs.length?"No jobs match these filters.":"No jobs in the sheet yet. Add rows and they appear here on refresh.");g.append(e);return}
+ list.forEach(j=>{const c=el("div","card"),top=el("div","top"),l=el("div");
+  l.append(el("h3",null,j.title||"Untitled"),el("div","emp",j.employer));
+  const tl=j.type.toLowerCase();top.append(l,el("span","badge "+(tl.startsWith("g")?"gov":tl.startsWith("p")?"pri":"oth"),j.type||"—"));c.append(top);
+  const d=days(j.lastD);let dl;
+  if(d==null)dl=el("span","dl na",j.last?("Last date: "+j.last):"No deadline listed");
+  else if(d<0)dl=el("span","dl bad","Closed "+(-d)+"d ago");
+  else dl=el("span","dl "+(d<=7?"soon":"ok"),d===0?"Closes today":`Closes in ${d}d · ${j.last}`);
+  c.append(dl);
+  const m=el("div","meta");[["Location",j.location],["Salary",j.salary],["Qualification",j.qual],["Experience",j.exp],["Posted",j.posted],["Found",j.found]].forEach(([k,v])=>{const x=el("div");x.append(el("span",null,k),document.createTextNode(v||"—"));m.append(x)});c.append(m);
+  if(j.match)c.append(el("div","match","✨ "+j.match));
+  if(j.desc){const dt=el("details");dt.append(el("summary",null,"Details & how to apply"),el("p",null,j.desc));c.append(dt)}
+  const f=el("div","foot"),a=el("a","apply","Apply now →");
+  if(/^https:\/\//i.test(j.link)){a.href=j.link;a.target="_blank";a.rel="noopener noreferrer"}else{a.className+=" off";a.textContent="No link"}
+  f.append(a,el("span","st",j.status||""));c.append(f);g.append(c)})}
+function refreshStats(){
+ const open=jobs.filter(j=>{const d=days(j.lastD);return d==null||d>=0}).length;
+ const soon=jobs.filter(j=>{const d=days(j.lastD);return d!=null&&d>=0&&d<=7}).length;
+ const gov=jobs.filter(j=>j.type.toLowerCase().startsWith("g")).length;
+ $("stats").innerHTML="";[["Total jobs",jobs.length],["Open",open],["Closing ≤ 7 days",soon],["Government",gov],["Private",jobs.filter(j=>j.type.toLowerCase().startsWith("p")).length]].forEach(([k,v])=>{const s=el("div","stat");s.append(el("b",null,v),el("span",null,k));$("stats").append(s)});
+ opts($("fType"),"All sectors",jobs.map(j=>j.type));opts($("fLoc"),"All locations",jobs.map(j=>j.location));opts($("fQual"),"All qualifications",jobs.map(j=>j.qual));opts($("fStatus"),"All statuses",jobs.map(j=>j.status))}
+function apply(ev){
+ const rows=extractRows(ev.result&&ev.result.payload!==undefined?ev.result.payload:ev.result);
+ jobs=build(rows);refreshStats();render();$("err").innerHTML="";
+ const at=ev.result&&ev.result.cache&&ev.result.cache.storedAt;
+ $("fresh").textContent="Live from Google Sheets · updated "+new Date(at||Date.now()).toLocaleTimeString()}
+async function init(){
+ ["q","fType","fLoc","fQual","fStatus","sort"].forEach(i=>$(i).addEventListener("input",render));
+ $("clear").onclick=()=>{["q","fType","fLoc","fQual","fStatus"].forEach(i=>$(i).value="");render()};
+ refreshStats();render();
+ mcp=await claude.use("mcp");
+ if(!mcp){$("fresh").textContent="Live connection unavailable";$("err").innerHTML="";const e=el("div","err","Couldn't connect to Google Sheets. Open this page in Claude with your Google Sheets connector enabled.");$("err").append(e);return}
+ const input={spreadsheetId:SHEET,range:RANGE};
+ mcp.watchTool("Google Sheets","get_values",input,e=>{
+  if(e.type==="data")apply(e);
+  else if(e.type==="error"){$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.error&&e.error.message||e.message||"unknown error")))}
+ },{refetchInterval:60000});
+ $("refresh").onclick=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){$("err").innerHTML="";$("err").append(el("div","err","Refresh failed: "+(e.message||e)))}};
+}
+init();
+</script></body></html>
