@@ -62,7 +62,12 @@ let jobs=[],mcp=null,db=null,live=false;
 const KEYS=["found","title","employer","location","type","qual","exp","salary","last","posted","match","desc","link","status"];
 function parseDate(s){if(!s)return null;s=String(s).trim();const iso=s.match(/\d{4}-\d{2}-\d{2}/);if(iso){const [y,m,d]=iso[0].split("-");return new Date(+y,+m-1,+d)}let d=new Date(s);if(!isNaN(d))return d;
  const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1]);if(!isNaN(d))return d}return null}
-function extractRows(p){
+function deep(p,d){if(d>6||p==null)return null;
+ if(typeof p==="string"){const t=p.trim();if(t[0]==="{"||t[0]==="["){try{return deep(JSON.parse(t),d+1)}catch(e){}}return null}
+ if(Array.isArray(p)){if(p.length&&p.every(r=>Array.isArray(r)))return p;for(const x of p){const r=deep(x,d+1);if(r)return r}return null}
+ if(typeof p==="object"){if(Array.isArray(p.values)&&p.values.every(r=>Array.isArray(r)))return p.values;for(const k in p){const r=deep(p[k],d+1);if(r)return r}}return null}
+function extractRows(p){const r=deep(p,0);if(r)return r;return extractRows0(p)}
+function extractRows0(p){
  if(p==null)return[];
  if(typeof p==="string"){try{return extractRows(JSON.parse(p))}catch(e){return[]}}
  if(Array.isArray(p)){ if(p.length&&p[0]&&p[0].text)return extractRows(p[0].text); return p}
@@ -110,9 +115,11 @@ async function saveSnap(rows){try{const str=JSON.stringify(rows);if(!db||str===l
 function showRows(rows,at,src){
  jobs=build(rows);refreshStats();render();$("err").innerHTML="";
  $("fresh").textContent=src+" · updated "+new Date(at||Date.now()).toLocaleString()}
+function dbg(label,x){let t;try{t=JSON.stringify(x,null,1)}catch(e){t=String(x)}const b=$("err");const d=document.createElement("details");d.innerHTML="<summary>Debug: "+label+"</summary>";const pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font-size:11px;max-height:240px;overflow:auto";pre.textContent=(t||"").slice(0,3000);d.append(pre);b.append(d)}
 function apply(ev){
  const rows=extractRows(ev.result&&ev.result.payload!==undefined?ev.result.payload:ev.result);
- saveSnap(rows);jobs=build(rows);refreshStats();render();$("err").innerHTML="";
+ if(!rows.length){$("err").innerHTML="";dbg("no rows parsed from response",ev)}
+ saveSnap(rows);jobs=build(rows);refreshStats();render();if(rows.length)$("err").innerHTML="";
  const at=ev.result&&ev.result.cache&&ev.result.cache.storedAt;
  live=true;$("fresh").textContent="Live from Google Sheets · updated "+new Date(at||Date.now()).toLocaleTimeString()}
 async function init(){
@@ -126,8 +133,11 @@ async function init(){
  const input={spreadsheetId:SHEET,range:RANGE};
  mcp.watchTool("Google Sheets","get_values",input,e=>{
   if(e.type==="data")apply(e);
+  else if(e.type!=="data"&&e.type!=="error"){dbg("event "+e.type,e)}
   else if(e.type==="error"){$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.error&&e.error.message||e.message||"unknown error")))}
  },{refetchInterval:60000});
+ const pull=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){$("err").innerHTML="";$("err").append(el("div","err","Could not load the sheet: "+(e.message||e.code||e)))}};
+ setTimeout(()=>{if(!live)pull()},6000);
  $("refresh").onclick=async()=>{try{const r=await mcp.callTool("Google Sheets","get_values",input);apply({result:r})}catch(e){$("err").innerHTML="";$("err").append(el("div","err","Refresh failed: "+(e.message||e)))}};
 }
 init();
