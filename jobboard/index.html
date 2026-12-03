@@ -58,9 +58,9 @@ details p{white-space:pre-wrap;margin:8px 0 0;font-size:13px;color:var(--mut);ov
 <script>
 const SHEET="10AshhPSNnRY7I1ayk7LsGNWReq5lXLQWRsZfmyOnax8",RANGE="Sheet1!A1:Z1000";
 const $=id=>document.getElementById(id);
-let jobs=[],mcp=null;
+let jobs=[],mcp=null,db=null,live=false;
 const KEYS=["found","title","employer","location","type","qual","exp","salary","last","posted","match","desc","link","status"];
-function parseDate(s){if(!s)return null;s=String(s).trim();let d=new Date(s);if(!isNaN(d))return d;
+function parseDate(s){if(!s)return null;s=String(s).trim();const iso=s.match(/\d{4}-\d{2}-\d{2}/);if(iso){const [y,m,d]=iso[0].split("-");return new Date(+y,+m-1,+d)}let d=new Date(s);if(!isNaN(d))return d;
  const m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;d=new Date(y,+m[2]-1,+m[1]);if(!isNaN(d))return d}return null}
 function extractRows(p){
  if(p==null)return[];
@@ -73,7 +73,7 @@ function build(rows){
  if(!rows.length)return[];
  const head=rows[0].map(h=>String(h).toLowerCase());
  const idx=KEYS.map((k,i)=>{const alts={found:"date found",title:"job title",employer:"employer",location:"location",type:"govt",qual:"qualification",exp:"experience",salary:"salary",last:"last date",posted:"posted",match:"match",desc:"description",link:"link",status:"status"};const j=head.findIndex(h=>h.includes(alts[k]));return j>=0?j:i});
- return rows.slice(1).filter(r=>r&&r.some(c=>String(c||"").trim())).map(r=>{const o={};KEYS.forEach((k,i)=>o[k]=String(r[idx[i]]??"").trim());o.lastD=parseDate(o.last);o.foundD=parseDate(o.found);return o}).filter(o=>o.title||o.employer)}
+ return rows.slice(1).filter(r=>r&&r.some(c=>String(c||"").trim())).map(r=>{const o={};KEYS.forEach((k,i)=>o[k]=String(r[idx[i]]??"").trim());const tl=o.type.toLowerCase();o.type=tl.startsWith("g")?"Government":tl.startsWith("p")?"Private":o.type;o.lastD=parseDate(o.last);o.foundD=parseDate(o.found);return o}).filter(o=>o.title||o.employer)}
 function opts(sel,label,vals){const cur=sel.value;sel.innerHTML="";const a=new Option(label,"");sel.add(a);[...new Set(vals.filter(Boolean))].sort().forEach(v=>sel.add(new Option(v,v)));sel.value=[...sel.options].some(o=>o.value===cur)?cur:""}
 function days(d){if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -105,17 +105,24 @@ function refreshStats(){
  const gov=jobs.filter(j=>j.type.toLowerCase().startsWith("g")).length;
  $("stats").innerHTML="";[["Total jobs",jobs.length],["Open",open],["Closing ≤ 7 days",soon],["Government",gov],["Private",jobs.filter(j=>j.type.toLowerCase().startsWith("p")).length]].forEach(([k,v])=>{const s=el("div","stat");s.append(el("b",null,v),el("span",null,k));$("stats").append(s)});
  opts($("fType"),"All sectors",jobs.map(j=>j.type));opts($("fLoc"),"All locations",jobs.map(j=>j.location));opts($("fQual"),"All qualifications",jobs.map(j=>j.qual));opts($("fStatus"),"All statuses",jobs.map(j=>j.status))}
+let lastSaved="";
+async function saveSnap(rows){try{const str=JSON.stringify(rows);if(!db||str===lastSaved)return;lastSaved=str;await db.doc("snapshot/jobs").set({rows:str,at:Date.now()})}catch(e){}}
+function showRows(rows,at,src){
+ jobs=build(rows);refreshStats();render();$("err").innerHTML="";
+ $("fresh").textContent=src+" · updated "+new Date(at||Date.now()).toLocaleString()}
 function apply(ev){
  const rows=extractRows(ev.result&&ev.result.payload!==undefined?ev.result.payload:ev.result);
- jobs=build(rows);refreshStats();render();$("err").innerHTML="";
+ saveSnap(rows);jobs=build(rows);refreshStats();render();$("err").innerHTML="";
  const at=ev.result&&ev.result.cache&&ev.result.cache.storedAt;
- $("fresh").textContent="Live from Google Sheets · updated "+new Date(at||Date.now()).toLocaleTimeString()}
+ live=true;$("fresh").textContent="Live from Google Sheets · updated "+new Date(at||Date.now()).toLocaleTimeString()}
 async function init(){
  ["q","fType","fLoc","fQual","fStatus","sort"].forEach(i=>$(i).addEventListener("input",render));
  $("clear").onclick=()=>{["q","fType","fLoc","fQual","fStatus"].forEach(i=>$(i).value="");render()};
  refreshStats();render();
+ db=await claude.use("db");
+ if(db){try{db.doc("snapshot/jobs").onSnapshot(sn=>{if(live)return;const d=sn&&(typeof sn.data==="function"?sn.data():sn);if(d&&d.rows){try{showRows(JSON.parse(d.rows),d.at,"Latest synced copy")}catch(e){}}})}catch(e){}}
  mcp=await claude.use("mcp");
- if(!mcp){$("fresh").textContent="Live connection unavailable";$("err").innerHTML="";const e=el("div","err","Couldn't connect to Google Sheets. Open this page in Claude with your Google Sheets connector enabled.");$("err").append(e);return}
+ if(!mcp){if(!jobs.length)$("fresh").textContent="Showing last synced copy of the sheet";$("refresh").style.display="none";return}
  const input={spreadsheetId:SHEET,range:RANGE};
  mcp.watchTool("Google Sheets","get_values",input,e=>{
   if(e.type==="data")apply(e);
